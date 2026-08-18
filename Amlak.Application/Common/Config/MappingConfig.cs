@@ -2,7 +2,7 @@ using Mapster;
 using Amlak.Application.DTOs.Auth;
 using Amlak.Domain.Entities.Identity;
 
-namespace Amlak.Application.Common.Mapping;
+namespace Amlak.Application.Common.Config;
 
 public static class MappingConfig
 {

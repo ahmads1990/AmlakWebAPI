@@ -2,7 +2,7 @@ using System.Reflection;
 using FluentValidation;
 using Mapster;
 using Microsoft.Extensions.DependencyInjection;
-using Amlak.Application.Common.Mapping;
+using Amlak.Application.Common.Config;
 
 namespace Amlak.Application.Extensions;
 
