@@ -1,8 +1,8 @@
 using Scalar.AspNetCore;
 using Serilog;
 using Amlak.API.Middlewares;
-using Amlak.Application;
-using Amlak.Infrastructure;
+using Amlak.Application.Extensions;
+using Amlak.Infrastructure.Extensions;
 using Amlak.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);

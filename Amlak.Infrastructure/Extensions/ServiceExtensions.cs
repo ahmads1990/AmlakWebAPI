@@ -10,9 +10,9 @@ using Amlak.Infrastructure.Persistence;
 using Amlak.Infrastructure.Security;
 using Amlak.Infrastructure.Services;
 
-namespace Amlak.Infrastructure;
+namespace Amlak.Infrastructure.Extensions;
 
-public static class DependencyInjection
+public static class ServiceExtensions
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {

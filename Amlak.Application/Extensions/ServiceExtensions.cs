@@ -4,9 +4,9 @@ using Mapster;
 using Microsoft.Extensions.DependencyInjection;
 using Amlak.Application.Common.Mapping;
 
-namespace Amlak.Application;
+namespace Amlak.Application.Extensions;
 
-public static class DependencyInjection
+public static class ServiceExtensions
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
