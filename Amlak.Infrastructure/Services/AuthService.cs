@@ -9,7 +9,7 @@ using Amlak.Domain.Common;
 using Amlak.Domain.Entities.Identity;
 using Amlak.Domain.Enums;
 using Amlak.Infrastructure.Data;
-using Amlak.Infrastructure.Security;
+using Amlak.Infrastructure.Helpers;
 
 namespace Amlak.Infrastructure.Services;
 

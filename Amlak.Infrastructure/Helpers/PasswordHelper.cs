@@ -1,4 +1,4 @@
-namespace Amlak.Infrastructure.Security;
+namespace Amlak.Infrastructure.Helpers;
 
 public static class PasswordHelper
 {

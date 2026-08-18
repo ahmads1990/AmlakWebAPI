@@ -1,4 +1,4 @@
-namespace Amlak.Infrastructure.Security;
+namespace Amlak.Infrastructure.Configurations;
 
 public class JwtConfig
 {

@@ -6,8 +6,9 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Amlak.Application.Interfaces;
 using Amlak.Domain.Entities.Identity;
+using Amlak.Infrastructure.Configurations;
 
-namespace Amlak.Infrastructure.Security;
+namespace Amlak.Infrastructure.Helpers;
 
 public class TokenHelper : ITokenHelper
 {
