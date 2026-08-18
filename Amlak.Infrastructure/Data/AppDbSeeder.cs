@@ -1,8 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Amlak.Domain.Common;
-using Amlak.Domain.Entities.Identity;
-using Amlak.Domain.Enums;
+using Amlak.Domain.Entities;
 using Amlak.Infrastructure.Helpers;
 
 namespace Amlak.Infrastructure.Data;

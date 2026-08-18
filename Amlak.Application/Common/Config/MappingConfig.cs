@@ -1,6 +1,6 @@
 using Mapster;
 using Amlak.Application.DTOs.Auth;
-using Amlak.Domain.Entities.Identity;
+using Amlak.Domain.Entities;
 
 namespace Amlak.Application.Common.Config;
 

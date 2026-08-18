@@ -2,8 +2,7 @@ using System.Security.Claims;
 using FluentAssertions;
 using Microsoft.Extensions.Options;
 using Amlak.Domain.Common;
-using Amlak.Domain.Entities.Identity;
-using Amlak.Domain.Enums;
+using Amlak.Domain.Entities;
 using Amlak.Infrastructure.Configurations;
 using Amlak.Infrastructure.Helpers;
 

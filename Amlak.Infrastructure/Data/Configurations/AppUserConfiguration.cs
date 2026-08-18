@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using Amlak.Domain.Entities.Identity;
+using Amlak.Domain.Entities;
 
 namespace Amlak.Infrastructure.Data.Configurations;
 

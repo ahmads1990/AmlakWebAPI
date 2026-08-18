@@ -1,4 +1,4 @@
-using Amlak.Domain.Enums;
+using Amlak.Domain.Common;
 
 namespace Amlak.Application.Interfaces;
 

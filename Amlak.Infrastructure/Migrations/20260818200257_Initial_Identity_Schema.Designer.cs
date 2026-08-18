@@ -25,7 +25,7 @@ namespace Amlak.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("Amlak.Domain.Entities.Identity.AppUser", b =>
+            modelBuilder.Entity("Amlak.Domain.Entities.AppUser", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -87,7 +87,7 @@ namespace Amlak.Infrastructure.Migrations
                     b.ToTable("Users", (string)null);
                 });
 
-            modelBuilder.Entity("Amlak.Domain.Entities.Identity.RefreshToken", b =>
+            modelBuilder.Entity("Amlak.Domain.Entities.RefreshToken", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -142,9 +142,9 @@ namespace Amlak.Infrastructure.Migrations
                     b.ToTable("RefreshTokens", (string)null);
                 });
 
-            modelBuilder.Entity("Amlak.Domain.Entities.Identity.RefreshToken", b =>
+            modelBuilder.Entity("Amlak.Domain.Entities.RefreshToken", b =>
                 {
-                    b.HasOne("Amlak.Domain.Entities.Identity.AppUser", "User")
+                    b.HasOne("Amlak.Domain.Entities.AppUser", "User")
                         .WithMany("RefreshTokens")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -153,7 +153,7 @@ namespace Amlak.Infrastructure.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Amlak.Domain.Entities.Identity.AppUser", b =>
+            modelBuilder.Entity("Amlak.Domain.Entities.AppUser", b =>
                 {
                     b.Navigation("RefreshTokens");
                 });

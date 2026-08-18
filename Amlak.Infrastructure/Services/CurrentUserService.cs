@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using Amlak.Application.Interfaces;
-using Amlak.Domain.Enums;
+using Amlak.Domain.Common;
 
 namespace Amlak.Infrastructure.Services;
 

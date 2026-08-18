@@ -5,7 +5,7 @@ using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Amlak.Application.Interfaces;
-using Amlak.Domain.Entities.Identity;
+using Amlak.Domain.Entities;
 using Amlak.Infrastructure.Configurations;
 
 namespace Amlak.Infrastructure.Helpers;

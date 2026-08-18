@@ -2,7 +2,6 @@ using FluentAssertions;
 using Amlak.Application.DTOs.Auth;
 using Amlak.Application.Validators.Auth;
 using Amlak.Domain.Common;
-using Amlak.Domain.Enums;
 
 namespace Amlak.UnitTests.Validators;
 

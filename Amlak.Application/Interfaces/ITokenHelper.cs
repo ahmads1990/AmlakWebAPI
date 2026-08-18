@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using Amlak.Domain.Entities.Identity;
+using Amlak.Domain.Entities;
 
 namespace Amlak.Application.Interfaces;
 

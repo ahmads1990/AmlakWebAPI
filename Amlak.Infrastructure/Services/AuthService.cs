@@ -6,8 +6,7 @@ using Amlak.Application;
 using Amlak.Application.DTOs.Auth;
 using Amlak.Application.Interfaces;
 using Amlak.Domain.Common;
-using Amlak.Domain.Entities.Identity;
-using Amlak.Domain.Enums;
+using Amlak.Domain.Entities;
 using Amlak.Infrastructure.Data;
 using Amlak.Infrastructure.Helpers;
 

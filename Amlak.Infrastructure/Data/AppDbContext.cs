@@ -1,8 +1,7 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Amlak.Application.Interfaces;
-using Amlak.Domain.Common;
-using Amlak.Domain.Entities.Identity;
+using Amlak.Domain.Entities;
 
 namespace Amlak.Infrastructure.Data;
 
