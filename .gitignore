@@ -23,4 +23,7 @@
 # Agent tracking
 agent/*
 !agent/ROADMAP.md
+!agent/RULES.md
+!agent/sessions/
+!agent/sessions/**
 Amlak.API/appsettings.json

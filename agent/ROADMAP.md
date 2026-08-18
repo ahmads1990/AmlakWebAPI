@@ -30,23 +30,24 @@ flowchart LR
 ## 🚀 Phase Breakdown
 
 ### 🟢 Phase 1: Foundation, Security & Architecture Core
-* [ ] **1.1: Common Domain Abstractions**:
+* [x] **1.1: Common Domain Abstractions**:
   * BaseModel.cs (int ID, bool Deleted, DateTime CreatedDate, DateTime? UpdatedDate, audit fields).
   * Constants.cs, Enumeration.cs.
   * AppUser.cs & RefreshToken.cs.
-* [ ] **1.2: Infrastructure & Data Layer**:
-  * AppDbContext.cs with EF Core SQLite configuration.
+* [x] **1.2: Infrastructure & Data Layer**:
+  * AppDbContext.cs with EF Core SQL Server configuration.
   * Identity entity configurations & JWT options (JwtConfig.cs).
   * TokenHelper.cs (JWT generation/validation) & PasswordHelper.cs (BCrypt).
-  * AppDbSeeder.cs (initial admin user & default currency exchange rates).
-* [ ] **1.3: Application Core & Auth Use Cases**:
+  * AppDbSeeder.cs (initial admin user & auto-migration).
+  * Initial_Identity_Schema EF Core Migration.
+* [x] **1.3: Application Core & Auth Use Cases**:
   * Response wrappers: ApiResponse<T>, SuccessResponse<T>, FailureResponse<T>, PaginatedResponse<T>.
-  * Auth DTOs: LoginDto, RegisterDto, UserDto, RefreshTokenDto.
-  * IAuthService & AuthService implementation.
-* [ ] **1.4: API Bootstrap with Scalar OpenAPI**:
+  * Auth DTOs: LoginDto, RegisterDto, UserDto, RefreshTokenDto, RevokeTokenDto.
+  * IAuthService & AuthService implementation + FluentValidation validators.
+* [x] **1.4: API Bootstrap with Scalar OpenAPI**:
   * Program.cs configured with Scalar.AspNetCore (/scalar/v1).
   * GlobalExceptionHandlerMiddleware.cs & TransactionMiddleware.cs.
-  * AuthController.cs with login, register, refresh token, and profile endpoints.
+  * AuthController.cs with login, register, refresh token, revoke token, and profile endpoints.
 * **Git Milestone**: `Setup core architecture, authentication, and scalar openapi`
 
 ---
