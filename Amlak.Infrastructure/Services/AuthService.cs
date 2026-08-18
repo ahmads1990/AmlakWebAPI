@@ -7,6 +7,7 @@ using Amlak.Application.DTOs.Auth;
 using Amlak.Application.Interfaces;
 using Amlak.Domain.Common;
 using Amlak.Domain.Entities.Identity;
+using Amlak.Domain.Enums;
 using Amlak.Infrastructure.Persistence;
 using Amlak.Infrastructure.Security;
 
@@ -81,7 +82,7 @@ public class AuthService : IAuthService
             throw new ValidationException(nameof(dto.Email), "A user with this email address already exists.");
         }
 
-        var role = string.IsNullOrWhiteSpace(dto.Role) ? Constants.Roles.PropertyManager : dto.Role.Trim();
+        var role = dto.Role ?? UserRole.PropertyManager;
 
         var user = new AppUser
         {

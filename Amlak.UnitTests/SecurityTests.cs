@@ -3,6 +3,7 @@ using FluentAssertions;
 using Microsoft.Extensions.Options;
 using Amlak.Domain.Common;
 using Amlak.Domain.Entities.Identity;
+using Amlak.Domain.Enums;
 using Amlak.Infrastructure.Security;
 
 namespace Amlak.UnitTests;
@@ -52,7 +53,7 @@ public class SecurityTests
             Id = 42,
             FullName = "John Doe",
             Email = "john.doe@example.com",
-            Role = Constants.Roles.PropertyManager
+            Role = UserRole.PropertyManager
         };
 
         // Act
@@ -70,7 +71,7 @@ public class SecurityTests
 
         userIdClaim.Should().Be("42");
         emailClaim.Should().Be("john.doe@example.com");
-        roleClaim.Should().Be(Constants.Roles.PropertyManager);
+        roleClaim.Should().Be("PropertyManager");
     }
 
     [Fact]

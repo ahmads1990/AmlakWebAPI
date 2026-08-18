@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Amlak.Domain.Common;
 using Amlak.Domain.Entities.Identity;
+using Amlak.Domain.Enums;
 using Amlak.Infrastructure.Security;
 
 namespace Amlak.Infrastructure.Persistence;
@@ -36,7 +37,7 @@ public class AppDbSeeder
                     FullName = "Amlak System Admin",
                     Email = "admin@amlak.com",
                     PasswordHash = PasswordHelper.HashPassword("Admin@123456"),
-                    Role = Constants.Roles.Admin,
+                    Role = UserRole.Admin,
                     PhoneNumber = "+971500000000",
                     IsActive = true,
                     CreatedDate = DateTime.UtcNow

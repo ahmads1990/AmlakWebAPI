@@ -1,6 +1,5 @@
 using FluentValidation;
 using Amlak.Application.DTOs.Auth;
-using Amlak.Domain.Common;
 
 namespace Amlak.Application.Validators.Auth;
 
@@ -22,7 +21,7 @@ public class RegisterDtoValidator : AbstractValidator<RegisterDto>
             .MinimumLength(6).WithMessage("Password must be at least 6 characters long.");
 
         RuleFor(x => x.Role)
-            .Must(role => string.IsNullOrEmpty(role) || Constants.Roles.All.Contains(role))
-            .WithMessage($"Role must be one of: {string.Join(", ", Constants.Roles.All)}");
+            .IsInEnum().When(x => x.Role.HasValue)
+            .WithMessage("Please specify a valid user role.");
     }
 }

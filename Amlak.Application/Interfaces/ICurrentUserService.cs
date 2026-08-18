@@ -1,9 +1,10 @@
+using Amlak.Domain.Enums;
+
 namespace Amlak.Application.Interfaces;
 
 public interface ICurrentUserService
 {
     int? UserId { get; }
-    string? Email { get; }
-    string? Role { get; }
+    UserRole? Role { get; }
     bool IsAuthenticated { get; }
 }

@@ -2,6 +2,7 @@ using FluentAssertions;
 using Amlak.Application.DTOs.Auth;
 using Amlak.Application.Validators.Auth;
 using Amlak.Domain.Common;
+using Amlak.Domain.Enums;
 
 namespace Amlak.UnitTests;
 
@@ -25,13 +26,13 @@ public class ValidatorTests
     }
 
     [Theory]
-    [InlineData("John Doe", "john@example.com", "Secret123", Constants.Roles.Admin, true)]
-    [InlineData("Jane Doe", "jane@example.com", "Secret123", "", true)] // Role is optional defaults
-    [InlineData("", "john@example.com", "Secret123", Constants.Roles.Admin, false)] // Missing name
-    [InlineData("John Doe", "notanemail", "Secret123", Constants.Roles.Admin, false)] // Invalid email
-    [InlineData("John Doe", "john@example.com", "12345", Constants.Roles.Admin, false)] // Password < 6 chars
-    [InlineData("John Doe", "john@example.com", "Secret123", "InvalidRole", false)] // Invalid role
-    public void RegisterDtoValidator_ShouldValidateCorrectly(string name, string email, string password, string role, bool expectedIsValid)
+    [InlineData("John Doe", "john@example.com", "Secret123", UserRole.Admin, true)]
+    [InlineData("Jane Doe", "jane@example.com", "Secret123", null, true)] // Role is optional
+    [InlineData("", "john@example.com", "Secret123", UserRole.Admin, false)] // Missing name
+    [InlineData("John Doe", "notanemail", "Secret123", UserRole.Admin, false)] // Invalid email
+    [InlineData("John Doe", "john@example.com", "12345", UserRole.Admin, false)] // Password < 6 chars
+    [InlineData("John Doe", "john@example.com", "Secret123", (UserRole)99, false)] // Invalid enum value
+    public void RegisterDtoValidator_ShouldValidateCorrectly(string name, string email, string password, UserRole? role, bool expectedIsValid)
     {
         var dto = new RegisterDto
         {

@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using Amlak.Application.Interfaces;
+using Amlak.Domain.Enums;
 
 namespace Amlak.Infrastructure.Services;
 
@@ -22,9 +23,14 @@ public class CurrentUserService : ICurrentUserService
         }
     }
 
-    public string? Email => _httpContextAccessor.HttpContext?.User.FindFirst(ClaimTypes.Email)?.Value;
-
-    public string? Role => _httpContextAccessor.HttpContext?.User.FindFirst(ClaimTypes.Role)?.Value;
+    public UserRole? Role
+    {
+        get
+        {
+            var roleClaim = _httpContextAccessor.HttpContext?.User.FindFirst(ClaimTypes.Role)?.Value;
+            return Enum.TryParse<UserRole>(roleClaim, ignoreCase: true, out var role) ? role : null;
+        }
+    }
 
     public bool IsAuthenticated => _httpContextAccessor.HttpContext?.User.Identity?.IsAuthenticated ?? false;
 }
