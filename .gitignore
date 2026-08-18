@@ -1,0 +1,25 @@
+## Build and output
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+## User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+.vs/
+.idea/
+.vscode/
+
+## Database / local config
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+
+# Agent tracking
+agent/*
+!agent/ROADMAP.md

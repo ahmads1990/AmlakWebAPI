@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Amlak.API/Amlak.API.csproj" />
+  <Project Path="Amlak.Application/Amlak.Application.csproj" />
+  <Project Path="Amlak.Domain/Amlak.Domain.csproj" />
+  <Project Path="Amlak.Infrastructure/Amlak.Infrastructure.csproj" />
+  <Project Path="Amlak.UnitTests/Amlak.UnitTests.csproj" />
+</Solution>

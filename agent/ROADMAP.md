@@ -1,0 +1,137 @@
+# 🗺️ AmlakWebAPI — Backend Implementation Roadmap (.NET 10 + Scalar)
+
+> **Architectural Pattern**: Clean Architecture (Domain -> Application -> Infrastructure -> API) with Scalar OpenAPI reference, SQLite/PostgreSQL EF Core, Result/ApiResponse pattern, and Serilog.
+
+---
+
+## 📌 Implementation Phases & Milestones
+
+```mermaid
+flowchart LR
+    P1[Phase 1: Foundation & Identity] --> P2[Phase 2: Properties, Units & Tenants]
+    P2 --> P3[Phase 3: Leases & Rent Roll Engine]
+    P3 --> P4[Phase 4: Maintenance & Expense Flow]
+    P4 --> P5[Phase 5: Executive Dashboard & Multi-Currency]
+    P5 --> P6[Phase 6: Public Intake, Invariant Tests & Demo Seeder]
+```
+
+---
+
+## 🚀 Phase Breakdown
+
+### 🟢 Phase 1: Foundation, Security & Architecture Core
+* [ ] **1.1: Common Domain Abstractions**:
+  * BaseModel.cs (int ID, bool Deleted, DateTime CreatedDate, DateTime? UpdatedDate, audit fields).
+  * Constants.cs, Enumeration.cs.
+  * AppUser.cs & RefreshToken.cs.
+* [ ] **1.2: Infrastructure & Data Layer**:
+  * AppDbContext.cs with EF Core SQLite configuration.
+  * Identity entity configurations & JWT options (JwtConfig.cs).
+  * TokenHelper.cs (JWT generation/validation) & PasswordHelper.cs (BCrypt).
+  * AppDbSeeder.cs (initial admin user & default currency exchange rates).
+* [ ] **1.3: Application Core & Auth Use Cases**:
+  * Response wrappers: ApiResponse<T>, SuccessResponse<T>, FailureResponse<T>, PaginatedResponse<T>.
+  * Auth DTOs: LoginDto, RegisterDto, UserDto, RefreshTokenDto.
+  * IAuthService & AuthService implementation.
+* [ ] **1.4: API Bootstrap with Scalar OpenAPI**:
+  * Program.cs configured with Scalar.AspNetCore (/scalar/v1).
+  * GlobalExceptionHandlerMiddleware.cs & TransactionMiddleware.cs.
+  * AuthController.cs with login, register, refresh token, and profile endpoints.
+* **Git Milestone**: `Setup core architecture, authentication, and scalar openapi`
+
+---
+
+### 🟢 Phase 2: Portfolio & Tenant Management (Properties, Units & Tenants)
+* [ ] **2.1: Domain Entities**:
+  * Property.cs (Types, Currency, Address, Units navigation).
+  * Unit.cs (Types, Floor, Size, AskingRent, Status, VacantSince, Amenities).
+  * Tenant.cs (Contact info, National ID, Emergency Contacts, CRM Status).
+* [ ] **2.2: Infrastructure Configurations**:
+  * Fluent API configurations in AppDbContext (indexes, cascade rules, soft-delete filters).
+* [ ] **2.3: Application Services & DTOs**:
+  * IPropertyService, IUnitService, ITenantService.
+  * FluentValidation rules (unique unit numbers per property, positive rent amounts).
+  * Mapster mappings.
+* [ ] **2.4: API Controllers**:
+  * PropertiesController.cs (CRUD, summary stats).
+  * UnitsController.cs (CRUD, status changes, unit drawer summary).
+  * TenantsController.cs (CRUD, lease history, search).
+* **Git Milestone**: `Add properties, units, and tenant management modules`
+
+---
+
+### 🟢 Phase 3: Leases & Rent Roll Engine
+* [ ] **3.1: Domain Entities & Invariants**:
+  * Lease.cs (Dates, RentAmount, DueDay, SecurityDeposit, Status lifecycle).
+  * RentPayment.cs (BillingPeriod, Expected, Paid, Balance, Status, PaymentMethod).
+  * Invariant Guard: Prevent overlapping active leases for the same unit.
+  * Invariant Guard: Activating lease automatically transitions unit to Occupied.
+* [ ] **3.2: Application Services**:
+  * ILeaseService (Create lease, auto-generate monthly rent payment schedule, terminate lease).
+  * 1-Click Renewal Engine: Calculate rent escalation percentages (+3%, +5%, +10%) and rollover agreement.
+  * IRentRollService (Record payment with partial/full allocation, balance carryover, mark overdue).
+* [ ] **3.3: API Controllers**:
+  * LeasesController.cs (Lease management, renewal endpoint).
+  * RentRollController.cs (Monthly ledger by period, record payment, receipt generation).
+* **Git Milestone**: `Implement lease lifecycle, 1-click renewal engine, and rent roll ledger`
+
+---
+
+### 🟢 Phase 4: Maintenance Work Orders & Expense Automation
+* [ ] **4.1: Domain Entities**:
+  * MaintenanceTicket.cs (Category, Priority, Status, Assigned Vendor, Estimated/Actual Cost).
+  * Vendor.cs (Name, Phone, Trade specialty).
+  * PropertyExpense.cs (Property, Unit, Category, Amount, Linked Ticket).
+* [ ] **4.2: Automated Cost-to-Expense Pipeline**:
+  * When a ticket transitions to Resolved with ActualCost > 0, automatically generate linked PropertyExpense.
+* [ ] **4.3: Application & Controllers**:
+  * IMaintenanceService & MaintenanceController.cs.
+  * IExpenseService & ExpensesController.cs (Net Operating Income calculation).
+  * VendorsController.cs.
+* **Git Milestone**: `Implement maintenance work orders and automated expense attribution`
+
+---
+
+### 🟢 Phase 5: Executive Dashboard & Multi-Currency Engine
+* [ ] **5.1: Multi-Currency Service**:
+  * CurrencyRate.cs & ICurrencyService (Base portfolio currency + static conversion rates).
+  * Financial normalization engine converting property-native revenues to base portfolio currency.
+* [ ] **5.2: Executive Analytics Service**:
+  * IDashboardService & DashboardController.cs:
+    * Action Radar: Overdue payments count & amount, leases expiring within 30/60 days, emergency unassigned tickets.
+    * Portfolio Cash Flow: Expected Rent, Collected Rent, Expenses, Net Operating Income (NOI).
+    * Vacancy Loss Ticker: Cumulative dollars lost across all vacant units.
+    * Property Health Scorecards: Algorithmic grade (A/B/C/F) per asset.
+* **Git Milestone**: `Implement executive dashboard, action radar, and multi-currency consolidation`
+
+---
+
+### 🟢 Phase 6: Public Application Intake, Invariant Tests & Demo Seeder
+* [ ] **6.1: Public Intake API & Applicant Lifecycle**:
+  * `RentalApplication.cs` entity & public submission endpoint (`POST /api/public/applications`) with rate limiting and payload validation.
+  * Manager application endpoints: `GET /api/applications` (paginated, filter by status `Pending`, `UnderReview`, `Approved`, `Rejected`).
+  * 1-Click Approval endpoint (`POST /api/applications/{id}/approve`): Automatically generates a `Draft Lease`, transitions applicant to `Tenant`, and marks application `Approved`.
+  * Rejection endpoint (`POST /api/applications/{id}/reject`) with reason notes.
+* [ ] **6.2: Multi-Property Realistic Demo Seeder (`AppDbSeeder.cs`)**:
+  * **Property 1: "Sunset Heights" (Apartment Building - Dubai, AED)**:
+    * 12 Units (Studios, 1BR, 2BR, 3BR Penthouses).
+    * 10 Occupied with active leases, 1 in Turnover (make-ready cleaning/painting), 1 Vacant for 21 days ($595 lost revenue ticker).
+    * 3 Historical Rent Payments (Full on-time payment, 1 partial payment with $600 balance forward, 1 overdue by 6 days).
+    * 2 Maintenance Tickets (1 Resolved with linked $180 plumber expense, 1 Emergency burst pipe unassigned).
+  * **Property 2: "Mayfair Court" (Residential Flats - London, GBP)**:
+    * 8 Units, mixed occupancy, native currency `GBP`.
+  * **Property 3: "Nile Plaza" (Mixed Commercial & Residential - Cairo, USD)**:
+    * 4 Retail Shops + 8 Residential Units, native currency `USD`.
+  * **Default Currencies Table**: Base: `USD`, Static conversion rates: `1 AED = 0.27 USD`, `1 GBP = 1.28 USD`, `1 EUR = 1.08 USD`, `1 SAR = 0.27 USD`.
+* [ ] **6.3: Invariant & Workflow Unit Test Suite (`Amlak.UnitTests`)**:
+  * `LeaseServiceTests.cs`: Overlapping active lease dates for the same unit throw `InvalidOperationException`.
+  * `LeaseServiceTests.cs`: Activating a lease automatically mutates linked `Unit.Status` to `Occupied`.
+  * `LeaseRenewalTests.cs`: 1-Click renewal with +5% escalation calculates correct rent amount and shifts contract dates.
+  * `RentRollTests.cs`: Partial payment reduces balance, updates status to `PartiallyPaid`, and next payment applies FIFO logic.
+  * `MaintenanceExpenseTests.cs`: Resolving ticket with `$250` cost automatically creates corresponding `PropertyExpense` attributed to unit and property.
+  * `CurrencyNormalizationTests.cs`: Correctly converts mixed `AED` and `GBP` revenues into consolidated `USD` portfolio total.
+* [ ] **6.4: Performance & Security Hardening**:
+  * Global EF Core query filters for soft-deletable entities (`Deleted == false`).
+  * `AsNoTracking` applied to all reporting and analytics queries.
+  * Structured Serilog request logging with correlation IDs.
+* **Git Milestone**: `Add public application pipeline, unit tests, and demo seed data`
