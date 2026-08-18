@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Amlak.Domain.Entities.Identity;
 
-namespace Amlak.Infrastructure.Persistence.Configurations;
+namespace Amlak.Infrastructure.Data.Configurations;
 
 public class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
 {

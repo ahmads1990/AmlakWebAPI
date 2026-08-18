@@ -4,7 +4,7 @@ using Amlak.Application.Interfaces;
 using Amlak.Domain.Common;
 using Amlak.Domain.Entities.Identity;
 
-namespace Amlak.Infrastructure.Persistence;
+namespace Amlak.Infrastructure.Data;
 
 public class AppDbContext : DbContext, IAppDbContext
 {

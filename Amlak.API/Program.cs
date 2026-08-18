@@ -3,7 +3,7 @@ using Serilog;
 using Amlak.API.Middlewares;
 using Amlak.Application.Extensions;
 using Amlak.Infrastructure.Extensions;
-using Amlak.Infrastructure.Persistence;
+using Amlak.Infrastructure.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 

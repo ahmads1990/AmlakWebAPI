@@ -5,7 +5,7 @@ using Amlak.Domain.Entities.Identity;
 using Amlak.Domain.Enums;
 using Amlak.Infrastructure.Security;
 
-namespace Amlak.Infrastructure.Persistence;
+namespace Amlak.Infrastructure.Data;
 
 public class AppDbSeeder
 {

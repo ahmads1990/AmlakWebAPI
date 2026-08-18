@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Amlak.Application.Interfaces;
-using Amlak.Infrastructure.Persistence;
+using Amlak.Infrastructure.Data;
 
 namespace Amlak.API.Middlewares;
 

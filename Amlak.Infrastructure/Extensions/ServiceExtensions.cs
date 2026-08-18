@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using Amlak.Application.Interfaces;
 using Amlak.Domain.Common;
-using Amlak.Infrastructure.Persistence;
+using Amlak.Infrastructure.Data;
 using Amlak.Infrastructure.Security;
 using Amlak.Infrastructure.Services;
 
