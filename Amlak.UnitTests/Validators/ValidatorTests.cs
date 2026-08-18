@@ -4,7 +4,7 @@ using Amlak.Application.Validators.Auth;
 using Amlak.Domain.Common;
 using Amlak.Domain.Enums;
 
-namespace Amlak.UnitTests;
+namespace Amlak.UnitTests.Validators;
 
 public class ValidatorTests
 {

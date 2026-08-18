@@ -6,7 +6,7 @@ using Amlak.Domain.Entities.Identity;
 using Amlak.Domain.Enums;
 using Amlak.Infrastructure.Security;
 
-namespace Amlak.UnitTests;
+namespace Amlak.UnitTests.Security;
 
 public class SecurityTests
 {
