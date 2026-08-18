@@ -4,6 +4,16 @@
 
 ---
 
+## 🔗 Connected Project Paths & Cross-Project Awareness
+- **Backend Root**: `C:\Users\Ahmad\Projects\AmlakWebAPI`
+- **Frontend Root**: `C:\Users\Ahmad\Projects\AmlakReact`
+- **Frontend Roadmap (Sister Project)**: `C:\Users\Ahmad\Projects\AmlakReact\agent\ROADMAP.md`
+- **Central Domain Specifications**: `C:\Users\Ahmad\Projects\manager\projects\Amlak\spec.md`
+- **Workspace Master Index**: `C:\Users\Ahmad\Projects\manager\main.md`
+- **Session Tracking Path**: `C:\Users\Ahmad\Projects\AmlakWebAPI\agent\sessions`
+
+---
+
 ## 📌 Implementation Phases & Milestones
 
 ```mermaid
