@@ -5,7 +5,7 @@ using Amlak.Domain.Entities;
 
 namespace Amlak.Infrastructure.Data;
 
-public class AppDbContext : DbContext, IAppDbContext
+public class AppDbContext : DbContext
 {
     private readonly ICurrentUserService _currentUserService;
 

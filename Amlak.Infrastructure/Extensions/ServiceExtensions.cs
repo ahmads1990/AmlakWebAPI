@@ -35,7 +35,6 @@ public static class ServiceExtensions
                     errorNumbersToAdd: null);
             }));
 
-        services.AddScoped<IAppDbContext>(provider => provider.GetRequiredService<AppDbContext>());
         services.AddScoped<AppDbSeeder>();
 
         // HTTP Context Accessor
