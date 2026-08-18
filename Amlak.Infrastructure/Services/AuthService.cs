@@ -2,7 +2,7 @@ using System.Security.Claims;
 using Mapster;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Amlak.Application.Common.Exceptions;
+using Amlak.Application;
 using Amlak.Application.DTOs.Auth;
 using Amlak.Application.Interfaces;
 using Amlak.Domain.Common;
@@ -17,210 +17,225 @@ public class AuthService : IAuthService
 {
     private readonly AppDbContext _context;
     private readonly ITokenHelper _tokenHelper;
-    private readonly ICurrentUserService _currentUserService;
     private readonly ILogger<AuthService> _logger;
 
     public AuthService(
         AppDbContext context,
         ITokenHelper tokenHelper,
-        ICurrentUserService currentUserService,
         ILogger<AuthService> logger)
     {
         _context = context;
         _tokenHelper = tokenHelper;
-        _currentUserService = currentUserService;
         _logger = logger;
     }
 
-    public async Task<AuthResponseDto> LoginAsync(LoginDto dto, CancellationToken cancellationToken = default)
+    public async Task<(UserOperationResult Result, AuthResponseDto? Response)> LoginAsync(
+        LoginDto loginDto,
+        CancellationToken cancellationToken = default)
     {
-        var normalizedEmail = dto.Email.Trim().ToLowerInvariant();
+        if (string.IsNullOrWhiteSpace(loginDto.Email) || string.IsNullOrWhiteSpace(loginDto.Password))
+        {
+            return (UserOperationResult.ValidationFailed, null);
+        }
+
+        var normalizedEmail = loginDto.Email.Trim().ToLowerInvariant();
         var user = await _context.Users
             .Include(u => u.RefreshTokens)
             .FirstOrDefaultAsync(u => u.Email.ToLower() == normalizedEmail, cancellationToken);
 
-        if (user == null || !PasswordHelper.VerifyPassword(dto.Password, user.PasswordHash))
+        if (user is null || !PasswordHelper.VerifyPassword(loginDto.Password, user.PasswordHash))
         {
-            _logger.LogWarning("Failed login attempt for email: {Email}", dto.Email);
-            throw new UnauthorizedException("Invalid email or password.");
+            _logger.LogWarning("Failed login attempt for email: {Email}", loginDto.Email);
+            return (UserOperationResult.InvalidCredentials, null);
         }
 
         if (!user.IsActive)
         {
-            _logger.LogWarning("Inactive user attempted login: {Email}", dto.Email);
-            throw new UnauthorizedException("Your account is currently disabled. Please contact an administrator.");
+            _logger.LogWarning("Login attempt by inactive user: {UserId}", user.Id);
+            return (UserOperationResult.InvalidCredentials, null);
         }
 
-        // Generate tokens
-        var (accessToken, accessExpiresAt) = _tokenHelper.GenerateAccessToken(user);
+        var (accessToken, expiresAt) = _tokenHelper.GenerateAccessToken(user);
         var refreshToken = _tokenHelper.GenerateRefreshToken(user.Id);
 
-        user.LastLoginDate = DateTime.UtcNow;
-        user.RefreshTokens.Add(refreshToken);
-
+        await _context.RefreshTokens.AddAsync(refreshToken, cancellationToken);
         await _context.SaveChangesAsync(cancellationToken);
 
-        return new AuthResponseDto
+        _logger.LogInformation("User {UserId} logged in successfully", user.Id);
+
+        var response = new AuthResponseDto
         {
             AccessToken = accessToken,
             RefreshToken = refreshToken.Token,
-            AccessTokenExpiresAt = accessExpiresAt,
+            AccessTokenExpiresAt = expiresAt,
             RefreshTokenExpiresAt = refreshToken.ExpiryDate,
             User = user.Adapt<UserDto>()
         };
+
+        return (UserOperationResult.Success, response);
     }
 
-    public async Task<AuthResponseDto> RegisterAsync(RegisterDto dto, CancellationToken cancellationToken = default)
+    public async Task<(UserOperationResult Result, AuthResponseDto? Response)> RegisterAsync(
+        RegisterDto registerDto,
+        CancellationToken cancellationToken = default)
     {
-        var normalizedEmail = dto.Email.Trim().ToLowerInvariant();
-
-        var existingUser = await _context.Users
-            .AnyAsync(u => u.Email.ToLower() == normalizedEmail, cancellationToken);
-
-        if (existingUser)
+        if (string.IsNullOrWhiteSpace(registerDto.Email) ||
+            string.IsNullOrWhiteSpace(registerDto.Password) ||
+            string.IsNullOrWhiteSpace(registerDto.FullName))
         {
-            throw new ValidationException(nameof(dto.Email), "A user with this email address already exists.");
+            return (UserOperationResult.ValidationFailed, null);
         }
 
-        var role = dto.Role ?? UserRole.PropertyManager;
+        var normalizedEmail = registerDto.Email.Trim().ToLowerInvariant();
+        var emailExists = await _context.Users
+            .AnyAsync(u => u.Email.ToLower() == normalizedEmail, cancellationToken);
+
+        if (emailExists)
+        {
+            _logger.LogWarning("Registration failed: Email {Email} already exists", registerDto.Email);
+            return (UserOperationResult.EmailDuplicated, null);
+        }
 
         var user = new AppUser
         {
-            FullName = dto.FullName.Trim(),
+            FullName = registerDto.FullName.Trim(),
             Email = normalizedEmail,
-            PasswordHash = PasswordHelper.HashPassword(dto.Password),
-            Role = role,
-            PhoneNumber = dto.PhoneNumber?.Trim(),
+            PasswordHash = PasswordHelper.HashPassword(registerDto.Password),
+            Role = registerDto.Role ?? UserRole.Tenant,
+            PhoneNumber = registerDto.PhoneNumber?.Trim(),
             IsActive = true,
             CreatedDate = DateTime.UtcNow
         };
 
-        var (accessToken, accessExpiresAt) = _tokenHelper.GenerateAccessToken(user);
-        var refreshToken = _tokenHelper.GenerateRefreshToken(user.Id);
-
-        user.RefreshTokens.Add(refreshToken);
-
         await _context.Users.AddAsync(user, cancellationToken);
         await _context.SaveChangesAsync(cancellationToken);
 
-        _logger.LogInformation("Registered new user: {Email} with role {Role}", user.Email, user.Role);
+        var (accessToken, expiresAt) = _tokenHelper.GenerateAccessToken(user);
+        var refreshToken = _tokenHelper.GenerateRefreshToken(user.Id);
 
-        return new AuthResponseDto
+        await _context.RefreshTokens.AddAsync(refreshToken, cancellationToken);
+        await _context.SaveChangesAsync(cancellationToken);
+
+        _logger.LogInformation("New user registered successfully: {UserId} with role {Role}", user.Id, user.Role);
+
+        var response = new AuthResponseDto
         {
             AccessToken = accessToken,
             RefreshToken = refreshToken.Token,
-            AccessTokenExpiresAt = accessExpiresAt,
+            AccessTokenExpiresAt = expiresAt,
             RefreshTokenExpiresAt = refreshToken.ExpiryDate,
             User = user.Adapt<UserDto>()
         };
+
+        return (UserOperationResult.Success, response);
     }
 
-    public async Task<AuthResponseDto> RefreshTokenAsync(RefreshTokenDto dto, CancellationToken cancellationToken = default)
+    public async Task<(UserOperationResult Result, AuthResponseDto? Response)> RefreshTokenAsync(
+        RefreshTokenDto refreshTokenDto,
+        CancellationToken cancellationToken = default)
     {
-        var principal = _tokenHelper.GetPrincipalFromExpiredToken(dto.AccessToken);
-        if (principal == null)
+        if (string.IsNullOrWhiteSpace(refreshTokenDto.AccessToken) || string.IsNullOrWhiteSpace(refreshTokenDto.RefreshToken))
         {
-            throw new UnauthorizedException("Invalid access token.");
+            return (UserOperationResult.ValidationFailed, null);
+        }
+
+        var principal = _tokenHelper.GetPrincipalFromExpiredToken(refreshTokenDto.AccessToken);
+        if (principal is null)
+        {
+            _logger.LogWarning("Invalid access token provided for token refresh");
+            return (UserOperationResult.InvalidRefreshToken, null);
         }
 
         var userIdClaim = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
         if (!int.TryParse(userIdClaim, out var userId))
         {
-            throw new UnauthorizedException("Invalid token claims.");
+            _logger.LogWarning("Cannot parse user ID from token claims");
+            return (UserOperationResult.InvalidUserId, null);
         }
 
         var user = await _context.Users
             .Include(u => u.RefreshTokens)
             .FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
 
-        if (user == null || !user.IsActive)
+        if (user is null || !user.IsActive)
         {
-            throw new UnauthorizedException("User not found or account disabled.");
+            _logger.LogWarning("User not found or inactive for refresh token: {UserId}", userId);
+            return (UserOperationResult.UserNotFound, null);
         }
 
-        var existingRefreshToken = user.RefreshTokens
-            .FirstOrDefault(rt => rt.Token == dto.RefreshToken);
-
-        if (existingRefreshToken == null || !existingRefreshToken.IsActive)
+        var existingToken = user.RefreshTokens.FirstOrDefault(rt => rt.Token == refreshTokenDto.RefreshToken);
+        if (existingToken is null)
         {
-            throw new UnauthorizedException("Invalid or expired refresh token.");
+            _logger.LogWarning("Refresh token not found for user: {UserId}", userId);
+            return (UserOperationResult.InvalidRefreshToken, null);
         }
 
-        // Revoke the old refresh token (Token rotation pattern)
-        existingRefreshToken.IsRevoked = true;
-        existingRefreshToken.RevokedDate = DateTime.UtcNow;
+        if (existingToken.IsRevoked)
+        {
+            _logger.LogWarning("Revoked refresh token used for user: {UserId}. Possible token compromise.", userId);
+            return (UserOperationResult.InvalidRefreshToken, null);
+        }
 
-        var (newAccessToken, accessExpiresAt) = _tokenHelper.GenerateAccessToken(user);
+        if (existingToken.ExpiryDate <= DateTime.UtcNow)
+        {
+            _logger.LogWarning("Expired refresh token for user: {UserId}", userId);
+            return (UserOperationResult.ExpiredRefreshToken, null);
+        }
+
+        // Generate new token pair and rotate refresh token
+        var (newAccessToken, expiresAt) = _tokenHelper.GenerateAccessToken(user);
         var newRefreshToken = _tokenHelper.GenerateRefreshToken(user.Id);
-        existingRefreshToken.ReplacedByToken = newRefreshToken.Token;
 
-        user.RefreshTokens.Add(newRefreshToken);
+        existingToken.IsRevoked = true;
+        existingToken.RevokedDate = DateTime.UtcNow;
+        existingToken.ReplacedByToken = newRefreshToken.Token;
 
+        await _context.RefreshTokens.AddAsync(newRefreshToken, cancellationToken);
         await _context.SaveChangesAsync(cancellationToken);
 
-        return new AuthResponseDto
+        _logger.LogInformation("Refreshed tokens successfully for user: {UserId}", user.Id);
+
+        var response = new AuthResponseDto
         {
             AccessToken = newAccessToken,
             RefreshToken = newRefreshToken.Token,
-            AccessTokenExpiresAt = accessExpiresAt,
+            AccessTokenExpiresAt = expiresAt,
             RefreshTokenExpiresAt = newRefreshToken.ExpiryDate,
             User = user.Adapt<UserDto>()
         };
+
+        return (UserOperationResult.Success, response);
     }
 
-    public async Task<bool> RevokeTokenAsync(string? refreshToken, CancellationToken cancellationToken = default)
+    public async Task<UserOperationResult> RevokeTokenAsync(
+        RevokeTokenDto revokeTokenDto,
+        CancellationToken cancellationToken = default)
     {
-        var currentUserId = _currentUserService.UserId;
-
-        if (!string.IsNullOrEmpty(refreshToken))
+        if (string.IsNullOrWhiteSpace(revokeTokenDto.RefreshToken))
         {
-            var token = await _context.RefreshTokens
-                .FirstOrDefaultAsync(rt => rt.Token == refreshToken, cancellationToken);
-
-            if (token != null && token.IsActive)
-            {
-                token.IsRevoked = true;
-                token.RevokedDate = DateTime.UtcNow;
-                await _context.SaveChangesAsync(cancellationToken);
-                return true;
-            }
-        }
-        else if (currentUserId.HasValue)
-        {
-            var userTokens = await _context.RefreshTokens
-                .Where(rt => rt.UserId == currentUserId.Value && !rt.IsRevoked)
-                .ToListAsync(cancellationToken);
-
-            foreach (var token in userTokens)
-            {
-                token.IsRevoked = true;
-                token.RevokedDate = DateTime.UtcNow;
-            }
-
-            await _context.SaveChangesAsync(cancellationToken);
-            return true;
+            return UserOperationResult.ValidationFailed;
         }
 
-        return false;
-    }
+        var token = await _context.RefreshTokens
+            .FirstOrDefaultAsync(rt => rt.Token == revokeTokenDto.RefreshToken, cancellationToken);
 
-    public async Task<UserDto> GetCurrentUserProfileAsync(CancellationToken cancellationToken = default)
-    {
-        var currentUserId = _currentUserService.UserId;
-        if (!currentUserId.HasValue)
+        if (token is null)
         {
-            throw new UnauthorizedException("You are not authenticated.");
+            _logger.LogWarning("Attempted to revoke non-existent token");
+            return UserOperationResult.InvalidRefreshToken;
         }
 
-        var user = await _context.Users
-            .AsNoTracking()
-            .FirstOrDefaultAsync(u => u.Id == currentUserId.Value, cancellationToken);
-
-        if (user == null)
+        if (token.IsRevoked)
         {
-            throw new NotFoundException("User", currentUserId.Value);
+            return UserOperationResult.Success; // Already revoked
         }
 
-        return user.Adapt<UserDto>();
+        token.IsRevoked = true;
+        token.RevokedDate = DateTime.UtcNow;
+
+        await _context.SaveChangesAsync(cancellationToken);
+        _logger.LogInformation("Token revoked successfully: {TokenId}", token.Id);
+
+        return UserOperationResult.Success;
     }
 }

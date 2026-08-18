@@ -1,0 +1,55 @@
+using Amlak.Application.Common.Attributes;
+
+namespace Amlak.API.Models.Responses;
+
+public enum ApiErrorCode
+{
+    [ErrorMessage("Success")]
+    None = 0,
+
+    // Authentication & Authorization (1000-1999)
+    [ErrorMessage("Invalid email or password")]
+    InvalidCredentials = 1001,
+
+    [ErrorMessage("This email is already registered")]
+    EmailAlreadyExists = 1002,
+
+    [ErrorMessage("Your session has expired. Please login again")]
+    ExpiredToken = 1003,
+
+    [ErrorMessage("You must be logged in to access this resource")]
+    Unauthorized = 1004,
+
+    [ErrorMessage("You don't have permission to access this resource")]
+    Forbidden = 1005,
+
+    [ErrorMessage("Invalid token")]
+    InvalidToken = 1006,
+
+    // Validation Errors (2000-2999)
+    [ErrorMessage("Validation failed")]
+    ValidationFailed = 2000,
+
+    // Resource Errors (3000-3999)
+    [ErrorMessage("Resource not found")]
+    ResourceNotFound = 3000,
+
+    [ErrorMessage("User not found")]
+    UserNotFound = 3001,
+
+    [ErrorMessage("Property not found")]
+    PropertyNotFound = 3002,
+
+    [ErrorMessage("Unit not found")]
+    UnitNotFound = 3003,
+
+    [ErrorMessage("Tenant not found")]
+    TenantNotFound = 3004,
+
+    [ErrorMessage("Lease agreement not found")]
+    LeaseNotFound = 3005,
+
+    // Server Errors (5000-5999)
+    [ErrorMessage("An unexpected server error occurred")]
+    InternalServerError = 5000
+}

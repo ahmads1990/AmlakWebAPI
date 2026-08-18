@@ -24,6 +24,7 @@
     <ProjectReference Include="..\Amlak.Application\Amlak.Application.csproj" />
     <ProjectReference Include="..\Amlak.Domain\Amlak.Domain.csproj" />
     <ProjectReference Include="..\Amlak.Infrastructure\Amlak.Infrastructure.csproj" />
+    <ProjectReference Include="..\Amlak.API\Amlak.API.csproj" />
   </ItemGroup>
 
 </Project>
