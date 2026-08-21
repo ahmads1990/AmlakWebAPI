@@ -14,9 +14,15 @@ namespace Amlak.Infrastructure.Services;
 
 public class AuthService : IAuthService
 {
+    #region Fields
+
     private readonly AppDbContext _context;
     private readonly ITokenHelper _tokenHelper;
     private readonly ILogger<AuthService> _logger;
+
+    #endregion
+
+    #region Constructors
 
     public AuthService(
         AppDbContext context,
@@ -27,6 +33,10 @@ public class AuthService : IAuthService
         _tokenHelper = tokenHelper;
         _logger = logger;
     }
+
+    #endregion
+
+    #region Public Methods
 
     public async Task<(UserOperationResult Result, AuthResponseDto? Response)> LoginAsync(
         LoginDto loginDto,
@@ -54,24 +64,10 @@ public class AuthService : IAuthService
             return (UserOperationResult.InvalidCredentials, null);
         }
 
-        var (accessToken, expiresAt) = _tokenHelper.GenerateAccessToken(user);
-        var refreshToken = _tokenHelper.GenerateRefreshToken(user.Id);
-
-        await _context.RefreshTokens.AddAsync(refreshToken, cancellationToken);
-        await _context.SaveChangesAsync(cancellationToken);
-
+        var (accessToken, refreshToken, expiresAt) = await GenerateAndSaveTokensAsync(user, cancellationToken);
         _logger.LogInformation("User {UserId} logged in successfully", user.Id);
 
-        var response = new AuthResponseDto
-        {
-            AccessToken = accessToken,
-            RefreshToken = refreshToken.Token,
-            AccessTokenExpiresAt = expiresAt,
-            RefreshTokenExpiresAt = refreshToken.ExpiryDate,
-            User = user.Adapt<UserDto>()
-        };
-
-        return (UserOperationResult.Success, response);
+        return (UserOperationResult.Success, BuildAuthResponse(user, accessToken, refreshToken, expiresAt));
     }
 
     public async Task<(UserOperationResult Result, AuthResponseDto? Response)> RegisterAsync(
@@ -109,24 +105,10 @@ public class AuthService : IAuthService
         await _context.Users.AddAsync(user, cancellationToken);
         await _context.SaveChangesAsync(cancellationToken);
 
-        var (accessToken, expiresAt) = _tokenHelper.GenerateAccessToken(user);
-        var refreshToken = _tokenHelper.GenerateRefreshToken(user.Id);
-
-        await _context.RefreshTokens.AddAsync(refreshToken, cancellationToken);
-        await _context.SaveChangesAsync(cancellationToken);
-
+        var (accessToken, refreshToken, expiresAt) = await GenerateAndSaveTokensAsync(user, cancellationToken);
         _logger.LogInformation("New user registered successfully: {UserId} with role {Role}", user.Id, user.Role);
 
-        var response = new AuthResponseDto
-        {
-            AccessToken = accessToken,
-            RefreshToken = refreshToken.Token,
-            AccessTokenExpiresAt = expiresAt,
-            RefreshTokenExpiresAt = refreshToken.ExpiryDate,
-            User = user.Adapt<UserDto>()
-        };
-
-        return (UserOperationResult.Success, response);
+        return (UserOperationResult.Success, BuildAuthResponse(user, accessToken, refreshToken, expiresAt));
     }
 
     public async Task<(UserOperationResult Result, AuthResponseDto? Response)> RefreshTokenAsync(
@@ -138,23 +120,15 @@ public class AuthService : IAuthService
             return (UserOperationResult.ValidationFailed, null);
         }
 
-        var principal = _tokenHelper.GetPrincipalFromExpiredToken(refreshTokenDto.AccessToken);
-        if (principal is null)
+        var userId = ExtractUserIdFromToken(refreshTokenDto.AccessToken);
+        if (userId is null)
         {
-            _logger.LogWarning("Invalid access token provided for token refresh");
-            return (UserOperationResult.InvalidRefreshToken, null);
-        }
-
-        var userIdClaim = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (!int.TryParse(userIdClaim, out var userId))
-        {
-            _logger.LogWarning("Cannot parse user ID from token claims");
             return (UserOperationResult.InvalidUserId, null);
         }
 
         var user = await _context.Users
             .Include(u => u.RefreshTokens)
-            .FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
+            .FirstOrDefaultAsync(u => u.Id == userId.Value, cancellationToken);
 
         if (user is null || !user.IsActive)
         {
@@ -163,47 +137,16 @@ public class AuthService : IAuthService
         }
 
         var existingToken = user.RefreshTokens.FirstOrDefault(rt => rt.Token == refreshTokenDto.RefreshToken);
-        if (existingToken is null)
+        var validationResult = ValidateExistingRefreshToken(existingToken, userId.Value);
+        if (validationResult != UserOperationResult.Success)
         {
-            _logger.LogWarning("Refresh token not found for user: {UserId}", userId);
-            return (UserOperationResult.InvalidRefreshToken, null);
+            return (validationResult, null);
         }
 
-        if (existingToken.IsRevoked)
-        {
-            _logger.LogWarning("Revoked refresh token used for user: {UserId}. Possible token compromise.", userId);
-            return (UserOperationResult.InvalidRefreshToken, null);
-        }
-
-        if (existingToken.ExpiryDate <= DateTime.UtcNow)
-        {
-            _logger.LogWarning("Expired refresh token for user: {UserId}", userId);
-            return (UserOperationResult.ExpiredRefreshToken, null);
-        }
-
-        // Generate new token pair and rotate refresh token
-        var (newAccessToken, expiresAt) = _tokenHelper.GenerateAccessToken(user);
-        var newRefreshToken = _tokenHelper.GenerateRefreshToken(user.Id);
-
-        existingToken.IsRevoked = true;
-        existingToken.RevokedDate = DateTime.UtcNow;
-        existingToken.ReplacedByToken = newRefreshToken.Token;
-
-        await _context.RefreshTokens.AddAsync(newRefreshToken, cancellationToken);
-        await _context.SaveChangesAsync(cancellationToken);
-
+        var (newAccessToken, newRefreshToken, expiresAt) = await RotateRefreshTokenAsync(user, existingToken!, cancellationToken);
         _logger.LogInformation("Refreshed tokens successfully for user: {UserId}", user.Id);
 
-        var response = new AuthResponseDto
-        {
-            AccessToken = newAccessToken,
-            RefreshToken = newRefreshToken.Token,
-            AccessTokenExpiresAt = expiresAt,
-            RefreshTokenExpiresAt = newRefreshToken.ExpiryDate,
-            User = user.Adapt<UserDto>()
-        };
-
-        return (UserOperationResult.Success, response);
+        return (UserOperationResult.Success, BuildAuthResponse(user, newAccessToken, newRefreshToken, expiresAt));
     }
 
     public async Task<UserOperationResult> RevokeTokenAsync(
@@ -226,7 +169,7 @@ public class AuthService : IAuthService
 
         if (token.IsRevoked)
         {
-            return UserOperationResult.Success; // Already revoked
+            return UserOperationResult.Success;
         }
 
         token.IsRevoked = true;
@@ -237,4 +180,99 @@ public class AuthService : IAuthService
 
         return UserOperationResult.Success;
     }
+
+    #endregion
+
+    #region Private Methods
+
+    private async Task<(string AccessToken, RefreshToken RefreshToken, DateTime ExpiresAt)> GenerateAndSaveTokensAsync(
+        AppUser user,
+        CancellationToken cancellationToken)
+    {
+        var (accessToken, expiresAt) = _tokenHelper.GenerateAccessToken(user);
+        var refreshToken = _tokenHelper.GenerateRefreshToken(user.Id);
+
+        await _context.RefreshTokens.AddAsync(refreshToken, cancellationToken);
+        await _context.SaveChangesAsync(cancellationToken);
+
+        return (accessToken, refreshToken, expiresAt);
+    }
+
+    private async Task<(string AccessToken, RefreshToken RefreshToken, DateTime ExpiresAt)> RotateRefreshTokenAsync(
+        AppUser user,
+        RefreshToken existingToken,
+        CancellationToken cancellationToken)
+    {
+        var (newAccessToken, expiresAt) = _tokenHelper.GenerateAccessToken(user);
+        var newRefreshToken = _tokenHelper.GenerateRefreshToken(user.Id);
+
+        existingToken.IsRevoked = true;
+        existingToken.RevokedDate = DateTime.UtcNow;
+        existingToken.ReplacedByToken = newRefreshToken.Token;
+
+        await _context.RefreshTokens.AddAsync(newRefreshToken, cancellationToken);
+        await _context.SaveChangesAsync(cancellationToken);
+
+        return (newAccessToken, newRefreshToken, expiresAt);
+    }
+
+    private int? ExtractUserIdFromToken(string accessToken)
+    {
+        var principal = _tokenHelper.GetPrincipalFromExpiredToken(accessToken);
+        if (principal is null)
+        {
+            _logger.LogWarning("Invalid access token provided for token refresh");
+            return null;
+        }
+
+        var userIdClaim = principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (!int.TryParse(userIdClaim, out var userId))
+        {
+            _logger.LogWarning("Cannot parse user ID from token claims");
+            return null;
+        }
+
+        return userId;
+    }
+
+    private UserOperationResult ValidateExistingRefreshToken(RefreshToken? token, int userId)
+    {
+        if (token is null)
+        {
+            _logger.LogWarning("Refresh token not found for user: {UserId}", userId);
+            return UserOperationResult.InvalidRefreshToken;
+        }
+
+        if (token.IsRevoked)
+        {
+            _logger.LogWarning("Revoked refresh token used for user: {UserId}. Possible token compromise.", userId);
+            return UserOperationResult.InvalidRefreshToken;
+        }
+
+        if (token.ExpiryDate <= DateTime.UtcNow)
+        {
+            _logger.LogWarning("Expired refresh token for user: {UserId}", userId);
+            return UserOperationResult.ExpiredRefreshToken;
+        }
+
+        return UserOperationResult.Success;
+    }
+
+    private static AuthResponseDto BuildAuthResponse(
+        AppUser user,
+        string accessToken,
+        RefreshToken refreshToken,
+        DateTime expiresAt)
+    {
+        return new AuthResponseDto
+        {
+            AccessToken = accessToken,
+            RefreshToken = refreshToken.Token,
+            AccessTokenExpiresAt = expiresAt,
+            RefreshTokenExpiresAt = refreshToken.ExpiryDate,
+            User = user.Adapt<UserDto>()
+        };
+    }
+
+    #endregion
 }
