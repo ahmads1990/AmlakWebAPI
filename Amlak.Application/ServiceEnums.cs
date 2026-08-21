@@ -14,6 +14,16 @@ public enum UserOperationResult
     UnknownError
 }
 
+public enum PropertyOperationResult
+{
+    Success,
+    NotFound,
+    DuplicateCode,
+    ValidationFailed,
+    HasActiveUnits,
+    UnknownError
+}
+
 public enum SortingDirection
 {
     Ascending = 0,

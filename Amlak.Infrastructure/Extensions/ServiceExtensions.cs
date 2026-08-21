@@ -40,10 +40,11 @@ public static class ServiceExtensions
         // HTTP Context Accessor
         services.AddHttpContextAccessor();
 
-        // Security & User Services
+        // Security, User & Domain Services
         services.AddScoped<ITokenHelper, TokenHelper>();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IPropertyService, PropertyService>();
 
         // JWT Authentication
         var secretKeyBytes = Encoding.UTF8.GetBytes(jwtConfig.SecretKey);

@@ -21,4 +21,17 @@ public static class ServiceResultExtensions
             _ => ApiErrorCode.InternalServerError
         };
     }
+
+    public static ApiErrorCode ToApiErrorCode(this PropertyOperationResult result)
+    {
+        return result switch
+        {
+            PropertyOperationResult.Success => ApiErrorCode.None,
+            PropertyOperationResult.NotFound => ApiErrorCode.PropertyNotFound,
+            PropertyOperationResult.DuplicateCode => ApiErrorCode.DuplicatePropertyCode,
+            PropertyOperationResult.ValidationFailed => ApiErrorCode.ValidationFailed,
+            PropertyOperationResult.HasActiveUnits => ApiErrorCode.PropertyHasActiveUnits,
+            _ => ApiErrorCode.InternalServerError
+        };
+    }
 }

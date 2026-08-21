@@ -53,7 +53,7 @@ flowchart LR
 ---
 
 ### 🟢 Phase 2: Portfolio & Tenant Management (Properties, Units & Tenants)
-* [ ] **2.1: Property Management Feature**:
+* [x] **2.1: Property Management Feature**:
   * **Domain**: `Property.cs` entity (flat in `Entities/`), `PropertyType` enum in `Common/Enumeration.cs`.
   * **Infrastructure**: `PropertyConfiguration.cs` (indexes, required fields), register `DbSet<Property>` in `AppDbContext.cs`.
   * **Application**: `PropertyDto`, `CreatePropertyDto`, `UpdatePropertyDto`, `PropertySummaryDto`, `PropertyOperationResult` in `ServiceEnums.cs`, Mapster mapping configs, FluentValidation validators.

@@ -30,7 +30,7 @@ public enum ApiErrorCode
     [ErrorMessage("Validation failed")]
     ValidationFailed = 2000,
 
-    // Resource Errors (3000-3999)
+    // Resource & Domain Errors (3000-3999)
     [ErrorMessage("Resource not found")]
     ResourceNotFound = 3000,
 
@@ -48,6 +48,12 @@ public enum ApiErrorCode
 
     [ErrorMessage("Lease agreement not found")]
     LeaseNotFound = 3005,
+
+    [ErrorMessage("A property with this code already exists")]
+    DuplicatePropertyCode = 3010,
+
+    [ErrorMessage("Cannot perform this action because the property has active units")]
+    PropertyHasActiveUnits = 3011,
 
     // Server Errors (5000-5999)
     [ErrorMessage("An unexpected server error occurred")]
