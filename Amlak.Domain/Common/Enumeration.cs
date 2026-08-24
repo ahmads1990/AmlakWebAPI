@@ -48,3 +48,30 @@ public enum TenantStatus
     Pending = 2,
     Blacklisted = 3
 }
+
+public enum LeaseStatus
+{
+    Draft = 0,
+    Active = 1,
+    Terminated = 2,
+    Expired = 3,
+    Renewed = 4
+}
+
+public enum RentPaymentStatus
+{
+    Pending = 0,
+    Paid = 1,
+    PartiallyPaid = 2,
+    Overdue = 3,
+    Cancelled = 4
+}
+
+public enum PaymentMethod
+{
+    BankTransfer = 0,
+    CreditCard = 1,
+    Cheque = 2,
+    Cash = 3,
+    Other = 4
+}

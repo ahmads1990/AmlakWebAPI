@@ -19,4 +19,6 @@ public class Unit : BaseModel
     public string? Description { get; set; }
     public string? Amenities { get; set; }
     public string? ImageUrl { get; set; }
+
+    public ICollection<Lease> Leases { get; set; } = new List<Lease>();
 }

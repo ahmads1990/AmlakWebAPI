@@ -63,4 +63,34 @@ public static class ServiceResultExtensions
             _ => ApiErrorCode.InternalServerError
         };
     }
+
+    public static ApiErrorCode ToApiErrorCode(this LeaseOperationResult result)
+    {
+        return result switch
+        {
+            LeaseOperationResult.Success => ApiErrorCode.None,
+            LeaseOperationResult.NotFound => ApiErrorCode.LeaseNotFound,
+            LeaseOperationResult.UnitNotFound => ApiErrorCode.UnitNotFound,
+            LeaseOperationResult.TenantNotFound => ApiErrorCode.TenantNotFound,
+            LeaseOperationResult.UnitNotAvailable => ApiErrorCode.UnitNotAvailable,
+            LeaseOperationResult.OverlappingLease => ApiErrorCode.OverlappingLease,
+            LeaseOperationResult.ValidationFailed => ApiErrorCode.ValidationFailed,
+            LeaseOperationResult.InvalidStatusTransition => ApiErrorCode.InvalidLeaseStatusTransition,
+            _ => ApiErrorCode.InternalServerError
+        };
+    }
+
+    public static ApiErrorCode ToApiErrorCode(this RentRollOperationResult result)
+    {
+        return result switch
+        {
+            RentRollOperationResult.Success => ApiErrorCode.None,
+            RentRollOperationResult.NotFound => ApiErrorCode.ResourceNotFound,
+            RentRollOperationResult.LeaseNotFound => ApiErrorCode.LeaseNotFound,
+            RentRollOperationResult.InvalidPaymentAmount => ApiErrorCode.InvalidPaymentAmount,
+            RentRollOperationResult.PaymentAlreadySettled => ApiErrorCode.PaymentAlreadySettled,
+            RentRollOperationResult.ValidationFailed => ApiErrorCode.ValidationFailed,
+            _ => ApiErrorCode.InternalServerError
+        };
+    }
 }

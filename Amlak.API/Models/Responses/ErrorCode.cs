@@ -73,6 +73,21 @@ public enum ApiErrorCode
     [ErrorMessage("Cannot perform this action because the tenant has active lease agreements")]
     TenantHasActiveLease = 3032,
 
+    [ErrorMessage("An overlapping active lease agreement already exists for this unit in the specified date range")]
+    OverlappingLease = 3040,
+
+    [ErrorMessage("The unit is not available for leasing")]
+    UnitNotAvailable = 3041,
+
+    [ErrorMessage("Invalid lease status transition")]
+    InvalidLeaseStatusTransition = 3042,
+
+    [ErrorMessage("Payment amount must be greater than zero and cannot exceed outstanding balance")]
+    InvalidPaymentAmount = 3050,
+
+    [ErrorMessage("This rent payment record has already been settled in full")]
+    PaymentAlreadySettled = 3051,
+
     // Server Errors (5000-5999)
     [ErrorMessage("An unexpected server error occurred")]
     InternalServerError = 5000

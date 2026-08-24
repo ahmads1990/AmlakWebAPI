@@ -14,4 +14,6 @@ public class Tenant : BaseModel
     public string? EmergencyContactPhone { get; set; }
     public TenantStatus Status { get; set; } = TenantStatus.Active;
     public string? Notes { get; set; }
+
+    public ICollection<Lease> Leases { get; set; } = new List<Lease>();
 }

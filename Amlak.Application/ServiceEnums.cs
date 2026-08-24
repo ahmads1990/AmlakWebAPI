@@ -47,6 +47,30 @@ public enum TenantOperationResult
     UnknownError
 }
 
+public enum LeaseOperationResult
+{
+    Success,
+    NotFound,
+    UnitNotFound,
+    TenantNotFound,
+    UnitNotAvailable,
+    OverlappingLease,
+    ValidationFailed,
+    InvalidStatusTransition,
+    UnknownError
+}
+
+public enum RentRollOperationResult
+{
+    Success,
+    NotFound,
+    LeaseNotFound,
+    InvalidPaymentAmount,
+    PaymentAlreadySettled,
+    ValidationFailed,
+    UnknownError
+}
+
 public enum SortingDirection
 {
     Ascending = 0,
