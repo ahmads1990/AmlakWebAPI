@@ -1,6 +1,7 @@
 using Mapster;
 using Amlak.Application.DTOs.Auth;
 using Amlak.Application.DTOs.Properties;
+using Amlak.Application.DTOs.Tenants;
 using Amlak.Application.DTOs.Units;
 using Amlak.Domain.Entities;
 
@@ -25,5 +26,9 @@ public static class MappingConfig
 
         TypeAdapterConfig<CreateUnitDto, Unit>.NewConfig();
         TypeAdapterConfig<UpdateUnitDto, Unit>.NewConfig();
+
+        TypeAdapterConfig<Tenant, TenantDto>.NewConfig();
+        TypeAdapterConfig<CreateTenantDto, Tenant>.NewConfig();
+        TypeAdapterConfig<UpdateTenantDto, Tenant>.NewConfig();
     }
 }

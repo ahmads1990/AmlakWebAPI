@@ -36,6 +36,17 @@ public enum UnitOperationResult
     UnknownError
 }
 
+public enum TenantOperationResult
+{
+    Success,
+    NotFound,
+    DuplicateEmail,
+    DuplicateNationalId,
+    ValidationFailed,
+    HasActiveLease,
+    UnknownError
+}
+
 public enum SortingDirection
 {
     Ascending = 0,

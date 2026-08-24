@@ -49,4 +49,18 @@ public static class ServiceResultExtensions
             _ => ApiErrorCode.InternalServerError
         };
     }
+
+    public static ApiErrorCode ToApiErrorCode(this TenantOperationResult result)
+    {
+        return result switch
+        {
+            TenantOperationResult.Success => ApiErrorCode.None,
+            TenantOperationResult.NotFound => ApiErrorCode.TenantNotFound,
+            TenantOperationResult.DuplicateEmail => ApiErrorCode.DuplicateTenantEmail,
+            TenantOperationResult.DuplicateNationalId => ApiErrorCode.DuplicateNationalId,
+            TenantOperationResult.ValidationFailed => ApiErrorCode.ValidationFailed,
+            TenantOperationResult.HasActiveLease => ApiErrorCode.TenantHasActiveLease,
+            _ => ApiErrorCode.InternalServerError
+        };
+    }
 }

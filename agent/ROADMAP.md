@@ -67,14 +67,14 @@ flowchart LR
   * **Service Implementation**: `UnitService.cs` (CRUD, status transitions, days vacant tracking, asking rent calculation, unit drawer statistics).
   * **API & Presentation**: `UnitsController.cs` with CRUD, status patch, drawer summary endpoints, `ServiceResultExtensions.cs` error mapping.
   * **Testing**: Unit tests for unit service, vacancy metrics, validation rules, and result mappings.
-* [ ] **2.3: Tenant Management Feature**:
+* [x] **2.3: Tenant Management Feature**:
   * **Domain**: `Tenant.cs` entity (flat in `Entities/`), `TenantStatus` enum in `Common/Enumeration.cs`.
   * **Infrastructure**: `TenantConfiguration.cs` (indexes on Email, NationalId, Phone), register `DbSet<Tenant>` in `AppDbContext.cs`.
   * **Application**: `TenantDto`, `CreateTenantDto`, `UpdateTenantDto`, `TenantOperationResult` in `ServiceEnums.cs`, Mapster mapping configs, FluentValidation validators.
   * **Service Implementation**: `TenantService.cs` (CRUD, search, lease history association).
   * **API & Presentation**: `TenantsController.cs` with CRUD, search, and tenant profile endpoints, `ServiceResultExtensions.cs` error mapping.
   * **Testing**: Unit tests for tenant CRUD, search filtering, and validation rules.
-* [ ] **2.4: Database Migration & Phase 2 Seed Data**:
+* [x] **2.4: Database Migration & Phase 2 Seed Data**:
   * Generate EF Core Migration: `Add_Properties_Units_Tenants`.
   * Update `AppDbSeeder.cs` with sample properties ("Sunset Heights", "Mayfair Court", "Nile Plaza"), units, and tenants.
   * End-to-end endpoint verification in Scalar OpenAPI (/scalar/v1).

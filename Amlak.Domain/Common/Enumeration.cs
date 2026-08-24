@@ -40,3 +40,11 @@ public enum UnitStatus
     Turnover = 2,
     UnderMaintenance = 3
 }
+
+public enum TenantStatus
+{
+    Active = 0,
+    Inactive = 1,
+    Pending = 2,
+    Blacklisted = 3
+}

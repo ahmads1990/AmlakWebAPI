@@ -64,6 +64,15 @@ public enum ApiErrorCode
     [ErrorMessage("Cannot perform this action because the unit has an active lease")]
     UnitHasActiveLease = 3022,
 
+    [ErrorMessage("A tenant with this email already exists")]
+    DuplicateTenantEmail = 3030,
+
+    [ErrorMessage("A tenant with this national ID or passport number already exists")]
+    DuplicateNationalId = 3031,
+
+    [ErrorMessage("Cannot perform this action because the tenant has active lease agreements")]
+    TenantHasActiveLease = 3032,
+
     // Server Errors (5000-5999)
     [ErrorMessage("An unexpected server error occurred")]
     InternalServerError = 5000
