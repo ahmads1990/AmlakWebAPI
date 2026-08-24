@@ -30,6 +30,7 @@ public class AppDbSeeder
             await SeedAdminUserAsync();
             await SeedPropertiesAndUnitsAsync();
             await SeedTenantsAsync();
+            await SeedLeasesAndRentRollAsync();
         }
         catch (Exception ex)
         {
@@ -285,5 +286,219 @@ public class AppDbSeeder
         await _context.SaveChangesAsync();
 
         _logger.LogInformation("Demo tenants seeded successfully.");
+    }
+
+    private async Task SeedLeasesAndRentRollAsync()
+    {
+        if (await _context.Leases.AnyAsync())
+        {
+            return;
+        }
+
+        _logger.LogInformation("Seeding demo leases and rent roll payment schedules...");
+
+        var tariq = await _context.Tenants.FirstAsync(t => t.Email == "tariq.mansoor@example.com");
+        var elena = await _context.Tenants.FirstAsync(t => t.Email == "elena.rostova@example.com");
+        var sarah = await _context.Tenants.FirstAsync(t => t.Email == "sarah.jenkins@example.co.uk");
+        var omar = await _context.Tenants.FirstAsync(t => t.Email == "omar.hassan@example.eg");
+        var jessica = await _context.Tenants.FirstAsync(t => t.Email == "jessica.taylor@example.com");
+
+        var sunsetPenthouse = await _context.Units.FirstAsync(u => u.UnitNumber == "403" && u.Property.Code == "SUNSET-DXB");
+        var sunset202 = await _context.Units.FirstAsync(u => u.UnitNumber == "202" && u.Property.Code == "SUNSET-DXB");
+        var mayfairFlat1 = await _context.Units.FirstAsync(u => u.UnitNumber == "Flat 1" && u.Property.Code == "MAYFAIR-LDN");
+        var nileSuite501 = await _context.Units.FirstAsync(u => u.UnitNumber == "Suite 501" && u.Property.Code == "NILE-CAI");
+        var nileShopG01 = await _context.Units.FirstAsync(u => u.UnitNumber == "Shop G-01" && u.Property.Code == "NILE-CAI");
+
+        var leases = new List<Lease>
+        {
+            // 1. Tariq: Sunset Heights Penthouse 403 (35,000 AED/mo)
+            new()
+            {
+                UnitId = sunsetPenthouse.Id,
+                TenantId = tariq.Id,
+                StartDate = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+                EndDate = new DateTime(2026, 12, 31, 0, 0, 0, DateTimeKind.Utc),
+                MonthlyRent = 35000m,
+                SecurityDeposit = 35000m,
+                PaymentDueDay = 1,
+                Status = LeaseStatus.Active,
+                Terms = "12-month corporate residential tenancy agreement. Includes 2 allocated parking bays."
+            },
+            // 2. Elena: Sunset Heights Unit 202 (11,500 AED/mo)
+            new()
+            {
+                UnitId = sunset202.Id,
+                TenantId = elena.Id,
+                StartDate = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+                EndDate = new DateTime(2026, 12, 31, 0, 0, 0, DateTimeKind.Utc),
+                MonthlyRent = 11500m,
+                SecurityDeposit = 11500m,
+                PaymentDueDay = 1,
+                Status = LeaseStatus.Active,
+                Terms = "Annual residential lease. Utilities tenant responsibility."
+            },
+            // 3. Sarah: Mayfair Court Flat 1 (2,400 GBP/mo)
+            new()
+            {
+                UnitId = mayfairFlat1.Id,
+                TenantId = sarah.Id,
+                StartDate = new DateTime(2025, 9, 1, 0, 0, 0, DateTimeKind.Utc),
+                EndDate = new DateTime(2026, 8, 31, 0, 0, 0, DateTimeKind.Utc),
+                MonthlyRent = 2400m,
+                SecurityDeposit = 2400m,
+                PaymentDueDay = 1,
+                Status = LeaseStatus.Active,
+                Terms = "Assured Shorthold Tenancy (AST). 12-month fixed term."
+            },
+            // 4. Omar: Nile Plaza Suite 501 (5,000 USD/mo)
+            new()
+            {
+                UnitId = nileSuite501.Id,
+                TenantId = omar.Id,
+                StartDate = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+                EndDate = new DateTime(2026, 12, 31, 0, 0, 0, DateTimeKind.Utc),
+                MonthlyRent = 5000m,
+                SecurityDeposit = 5000m,
+                PaymentDueDay = 1,
+                Status = LeaseStatus.Active,
+                Terms = "High-floor Nile view executive residential lease."
+            },
+            // 5. Jessica: Nile Plaza Shop G-01 (3,500 USD/mo)
+            new()
+            {
+                UnitId = nileShopG01.Id,
+                TenantId = jessica.Id,
+                StartDate = new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Utc),
+                EndDate = new DateTime(2027, 2, 28, 0, 0, 0, DateTimeKind.Utc),
+                MonthlyRent = 3500m,
+                SecurityDeposit = 7000m,
+                PaymentDueDay = 1,
+                Status = LeaseStatus.Active,
+                Terms = "Commercial retail tenancy lease for specialty coffee venue."
+            }
+        };
+
+        await _context.Leases.AddRangeAsync(leases);
+        await _context.SaveChangesAsync();
+
+        // Generate payment schedules for all seeded leases
+        var rentPayments = new List<RentPayment>();
+        foreach (var lease in leases)
+        {
+            var cur = new DateTime(lease.StartDate.Year, lease.StartDate.Month, 1);
+            var endLimit = new DateTime(lease.EndDate.Year, lease.EndDate.Month, 1);
+
+            while (cur <= endLimit)
+            {
+                var pStart = cur == new DateTime(lease.StartDate.Year, lease.StartDate.Month, 1)
+                    ? lease.StartDate
+                    : cur;
+
+                var daysInMo = DateTime.DaysInMonth(cur.Year, cur.Month);
+                var endOfMo = new DateTime(cur.Year, cur.Month, daysInMo);
+                var pEnd = endOfMo > lease.EndDate ? lease.EndDate : endOfMo;
+                var dueDate = new DateTime(cur.Year, cur.Month, Math.Min(lease.PaymentDueDay, daysInMo));
+
+                // Historical past payments (prior to 2026-08)
+                if (dueDate < new DateTime(2026, 8, 1))
+                {
+                    rentPayments.Add(new RentPayment
+                    {
+                        LeaseId = lease.Id,
+                        BillingPeriodStart = pStart,
+                        BillingPeriodEnd = pEnd,
+                        DueDate = dueDate,
+                        ExpectedAmount = lease.MonthlyRent,
+                        PaidAmount = lease.MonthlyRent,
+                        Balance = 0m,
+                        PaymentDate = dueDate.AddDays(1),
+                        Status = RentPaymentStatus.Paid,
+                        PaymentMethod = PaymentMethod.BankTransfer,
+                        TransactionReference = $"TXN-{lease.Id}-{cur:yyyyMM}",
+                        ReceiptNumber = $"REC-{lease.Id:D4}-{cur:yyyyMM}"
+                    });
+                }
+                // Current month (2026-08)
+                else if (cur.Year == 2026 && cur.Month == 8)
+                {
+                    // Tariq, Omar, Jessica paid on time
+                    if (lease.TenantId == tariq.Id || lease.TenantId == omar.Id || lease.TenantId == jessica.Id)
+                    {
+                        rentPayments.Add(new RentPayment
+                        {
+                            LeaseId = lease.Id,
+                            BillingPeriodStart = pStart,
+                            BillingPeriodEnd = pEnd,
+                            DueDate = dueDate,
+                            ExpectedAmount = lease.MonthlyRent,
+                            PaidAmount = lease.MonthlyRent,
+                            Balance = 0m,
+                            PaymentDate = dueDate,
+                            Status = RentPaymentStatus.Paid,
+                            PaymentMethod = PaymentMethod.BankTransfer,
+                            TransactionReference = $"TXN-{lease.Id}-202608",
+                            ReceiptNumber = $"REC-{lease.Id:D4}-202608"
+                        });
+                    }
+                    // Elena partially paid
+                    else if (lease.TenantId == elena.Id)
+                    {
+                        rentPayments.Add(new RentPayment
+                        {
+                            LeaseId = lease.Id,
+                            BillingPeriodStart = pStart,
+                            BillingPeriodEnd = pEnd,
+                            DueDate = dueDate,
+                            ExpectedAmount = lease.MonthlyRent,
+                            PaidAmount = 6000m,
+                            Balance = lease.MonthlyRent - 6000m,
+                            PaymentDate = dueDate.AddDays(2),
+                            Status = RentPaymentStatus.PartiallyPaid,
+                            PaymentMethod = PaymentMethod.CreditCard,
+                            TransactionReference = $"CC-{lease.Id}-202608",
+                            ReceiptNumber = $"REC-{lease.Id:D4}-202608-PART"
+                        });
+                    }
+                    // Sarah overdue
+                    else
+                    {
+                        rentPayments.Add(new RentPayment
+                        {
+                            LeaseId = lease.Id,
+                            BillingPeriodStart = pStart,
+                            BillingPeriodEnd = pEnd,
+                            DueDate = dueDate,
+                            ExpectedAmount = lease.MonthlyRent,
+                            PaidAmount = 0m,
+                            Balance = lease.MonthlyRent,
+                            Status = RentPaymentStatus.Overdue,
+                            Notes = "Payment overdue - reminder notice sent"
+                        });
+                    }
+                }
+                // Future months
+                else
+                {
+                    rentPayments.Add(new RentPayment
+                    {
+                        LeaseId = lease.Id,
+                        BillingPeriodStart = pStart,
+                        BillingPeriodEnd = pEnd,
+                        DueDate = dueDate,
+                        ExpectedAmount = lease.MonthlyRent,
+                        PaidAmount = 0m,
+                        Balance = lease.MonthlyRent,
+                        Status = RentPaymentStatus.Pending
+                    });
+                }
+
+                cur = cur.AddMonths(1);
+            }
+        }
+
+        await _context.RentPayments.AddRangeAsync(rentPayments);
+        await _context.SaveChangesAsync();
+
+        _logger.LogInformation("Demo leases and rent roll records seeded successfully.");
     }
 }

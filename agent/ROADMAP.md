@@ -83,19 +83,22 @@ flowchart LR
 ---
 
 ### 🟢 Phase 3: Leases & Rent Roll Engine
-* [ ] **3.1: Domain Entities & Invariants**:
-  * Lease.cs (Dates, RentAmount, DueDay, SecurityDeposit, Status lifecycle).
-  * RentPayment.cs (BillingPeriod, Expected, Paid, Balance, Status, PaymentMethod).
+* [x] **3.1: Domain Entities & Invariants**:
+  * `Lease.cs` (Dates, RentAmount, DueDay, SecurityDeposit, Status lifecycle).
+  * `RentPayment.cs` (BillingPeriod, Expected, Paid, Balance, Status, PaymentMethod).
   * Invariant Guard: Prevent overlapping active leases for the same unit.
   * Invariant Guard: Activating lease automatically transitions unit to Occupied.
-* [ ] **3.2: Application Services**:
-  * ILeaseService (Create lease, auto-generate monthly rent payment schedule, terminate lease).
+* [x] **3.2: Application Services**:
+  * `ILeaseService` (Create lease, auto-generate monthly rent payment schedule, terminate lease).
   * 1-Click Renewal Engine: Calculate rent escalation percentages (+3%, +5%, +10%) and rollover agreement.
-  * IRentRollService (Record payment with partial/full allocation, balance carryover, mark overdue).
-* [ ] **3.3: API Controllers**:
-  * LeasesController.cs (Lease management, renewal endpoint).
-  * RentRollController.cs (Monthly ledger by period, record payment, receipt generation).
-* **Git Milestone**: `Implement lease lifecycle, 1-click renewal engine, and rent roll ledger`
+  * `IRentRollService` (Record payment with partial/full allocation, balance carryover, mark overdue).
+* [x] **3.3: API Controllers**:
+  * `LeasesController.cs` (Lease management, renewal endpoint).
+  * `RentRollController.cs` (Monthly ledger by period, record payment, summary KPI aggregation).
+* [x] **3.4: Database Migration & Phase 3 Seed Data**:
+  * Generate EF Core Migration: `Add_Leases_And_RentRoll`.
+  * Update `AppDbSeeder.cs` with active lease agreements, renewal history, and rent payments (on-time, partial with balance, overdue) across Sunset Heights, Mayfair Court, and Nile Plaza.
+* **Git Milestone**: `Add leases and rent roll database migration with enhanced demo seed data`
 
 ---
 
