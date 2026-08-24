@@ -22,10 +22,11 @@
 
 # Agent tracking
 agent/*
-!agent/ROADMAP.md
 !agent/RULES.md
 !agent/rules.md
-agent/sessions/
-agent/sessions/**
+!agent/ROADMAP.md
+!agent/sessions
+agent/sessions/*
+!agent/sessions/.gitkeep
 
 Amlak.API/appsettings.json
