@@ -102,18 +102,23 @@ flowchart LR
 
 ---
 
-### 🟢 Phase 4: Maintenance Work Orders & Expense Automation
-* [ ] **4.1: Domain Entities**:
+### ✅ Phase 4: Maintenance Work Orders & Expense Automation
+* [x] **4.1: Vendor Management Directory**:
+  * Vendor.cs (CompanyName, ContactPerson, Specialty, Rating, IsActive).
+  * `IVendorService` & `VendorsController.cs` (CRUD + filtering by specialty/status).
+* [x] **4.2: Maintenance Work Orders & Lifecycle Management**:
   * MaintenanceTicket.cs (Category, Priority, Status, Assigned Vendor, Estimated/Actual Cost).
-  * Vendor.cs (Name, Phone, Trade specialty).
-  * PropertyExpense.cs (Property, Unit, Category, Amount, Linked Ticket).
-* [ ] **4.2: Automated Cost-to-Expense Pipeline**:
-  * When a ticket transitions to Resolved with ActualCost > 0, automatically generate linked PropertyExpense.
-* [ ] **4.3: Application & Controllers**:
-  * IMaintenanceService & MaintenanceController.cs.
-  * IExpenseService & ExpensesController.cs (Net Operating Income calculation).
-  * VendorsController.cs.
-* **Git Milestone**: `Implement maintenance work orders and automated expense attribution`
+  * `IMaintenanceService` & `MaintenanceController.cs` (Create, Assign Vendor, Update Status, Resolve, Delete).
+  * Status lifecycle: `Reported → Assigned → InProgress → OnHold → Resolved → Closed / Cancelled`.
+* [x] **4.3: Automated Cost-to-Expense Pipeline & NOI Engine**:
+  * PropertyExpense.cs (Property, Unit, Category, Amount, LinkedTicket, Vendor).
+  * When a ticket transitions to `Resolved` with `ActualCost > 0`, automatically generate linked `PropertyExpense`.
+  * `IExpenseService` & `ExpensesController.cs` (CRUD + `GET /api/expenses/noi` Net Operating Income calculator).
+  * NOI = TotalCollectedRent - TotalOperatingExpenses, with Operating Expense Ratio and category breakdown.
+* [x] **4.4: Database Migration & Phase 4 Demo Seeder**:
+  * EF Core Migration: `Add_Maintenance_And_Expenses`.
+  * `AppDbSeeder.cs` extended with 4 demo vendors, 4 maintenance tickets (2 Resolved, 1 InProgress, 1 Emergency), auto-attributed maintenance expenses, and 13 recurring operating expenses across all properties.
+* **Git Milestone**: `Add maintenance and expenses database migration with enhanced demo seed data`
 
 ---
 

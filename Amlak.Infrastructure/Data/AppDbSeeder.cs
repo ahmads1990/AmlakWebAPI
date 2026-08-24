@@ -31,6 +31,8 @@ public class AppDbSeeder
             await SeedPropertiesAndUnitsAsync();
             await SeedTenantsAsync();
             await SeedLeasesAndRentRollAsync();
+            await SeedVendorsAndMaintenanceAsync();
+            await SeedOperatingExpensesAsync();
         }
         catch (Exception ex)
         {
@@ -500,5 +502,359 @@ public class AppDbSeeder
         await _context.SaveChangesAsync();
 
         _logger.LogInformation("Demo leases and rent roll records seeded successfully.");
+    }
+
+    private async Task SeedVendorsAndMaintenanceAsync()
+    {
+        if (await _context.Vendors.AnyAsync())
+        {
+            return;
+        }
+
+        _logger.LogInformation("Seeding demo vendors and maintenance tickets...");
+
+        var now = DateTime.UtcNow;
+
+        // --- Vendors ---
+        var apexPlumbing = new Vendor
+        {
+            CompanyName = "Apex Plumbing & Drainage",
+            ContactPerson = "John Miller",
+            Email = "john@apexplumbing.ae",
+            PhoneNumber = "+971501112233",
+            Specialty = VendorSpecialty.Plumbing,
+            IsActive = true,
+            Rating = 4.8m,
+            Notes = "Preferred vendor for all three properties. 24/7 emergency callout available.",
+            CreatedDate = now
+        };
+
+        var eliteElectric = new Vendor
+        {
+            CompanyName = "Elite Electrical Services",
+            ContactPerson = "Michael Adebayo",
+            Email = "m.adebayo@eliteelectric.co.uk",
+            PhoneNumber = "+447900112233",
+            Specialty = VendorSpecialty.Electrical,
+            IsActive = true,
+            Rating = 4.6m,
+            Notes = "NICEIC registered contractor. Handles PAT testing and full rewires.",
+            CreatedDate = now
+        };
+
+        var coolingExperts = new Vendor
+        {
+            CompanyName = "Gulf Cooling Experts",
+            ContactPerson = "Samir Al-Rashid",
+            Email = "samir@gulfcooling.ae",
+            PhoneNumber = "+971554455667",
+            Specialty = VendorSpecialty.HVAC,
+            IsActive = true,
+            Rating = 4.9m,
+            Notes = "Exclusive HVAC contractor for Dubai portfolio. Annual PPM contracts in place.",
+            CreatedDate = now
+        };
+
+        var apexLandscaping = new Vendor
+        {
+            CompanyName = "Green Spaces Landscaping",
+            ContactPerson = "Carlos Mendoza",
+            Email = "carlos@greenspaces.eg",
+            PhoneNumber = "+201099887766",
+            Specialty = VendorSpecialty.Cleaning,
+            IsActive = true,
+            Rating = 4.2m,
+            Notes = "Monthly contract for Nile Plaza grounds maintenance.",
+            CreatedDate = now
+        };
+
+        await _context.Vendors.AddRangeAsync(apexPlumbing, eliteElectric, coolingExperts, apexLandscaping);
+        await _context.SaveChangesAsync();
+
+        // --- Properties & Units for ticket references ---
+        var sunsetPenthouse = await _context.Units
+            .Include(u => u.Property)
+            .FirstAsync(u => u.UnitNumber == "403" && u.Property.Code == "SUNSET-DXB");
+
+        var sunset202 = await _context.Units
+            .Include(u => u.Property)
+            .FirstAsync(u => u.UnitNumber == "202" && u.Property.Code == "SUNSET-DXB");
+
+        var mayfairFlat8 = await _context.Units
+            .Include(u => u.Property)
+            .FirstAsync(u => u.UnitNumber == "Flat 8" && u.Property.Code == "MAYFAIR-LDN");
+
+        var nileShopG04 = await _context.Units
+            .Include(u => u.Property)
+            .FirstAsync(u => u.UnitNumber == "Shop G-04" && u.Property.Code == "NILE-CAI");
+
+        // --- Maintenance Tickets ---
+        var tickets = new List<MaintenanceTicket>
+        {
+            // 1. RESOLVED: Penthouse AC unit fault (cost automatically becomes an expense)
+            new()
+            {
+                PropertyId = sunsetPenthouse.Property.Id,
+                UnitId = sunsetPenthouse.Id,
+                AssignedVendorId = coolingExperts.Id,
+                Title = "Penthouse HVAC Chiller Unit Fault",
+                Description = "Main HVAC unit not cooling effectively. Tenant reports temperature not dropping below 28°C.",
+                Category = MaintenanceCategory.HVAC,
+                Priority = MaintenancePriority.High,
+                Status = MaintenanceStatus.Resolved,
+                EstimatedCost = 2500m,
+                ActualCost = 2200m,
+                ScheduledDate = now.AddDays(-12),
+                ResolutionDate = now.AddDays(-10),
+                ResolutionNotes = "Replaced compressor capacitor and recharged refrigerant gas. System tested and operating within specification.",
+                CreatedDate = now.AddDays(-15)
+            },
+            // 2. RESOLVED: Bathroom leak in Unit 202 (low cost)
+            new()
+            {
+                PropertyId = sunset202.Property.Id,
+                UnitId = sunset202.Id,
+                AssignedVendorId = apexPlumbing.Id,
+                Title = "Under-sink Pipe Leak - Unit 202",
+                Description = "Tenant reported steady drip under kitchen sink, water pooling in cabinet.",
+                Category = MaintenanceCategory.Plumbing,
+                Priority = MaintenancePriority.Medium,
+                Status = MaintenanceStatus.Resolved,
+                EstimatedCost = 250m,
+                ActualCost = 180m,
+                ScheduledDate = now.AddDays(-5),
+                ResolutionDate = now.AddDays(-4),
+                ResolutionNotes = "Replaced compression fitting and drain trap. Tested leak-free. No structural damage.",
+                CreatedDate = now.AddDays(-7)
+            },
+            // 3. IN PROGRESS: Mayfair Flat 8 bathroom refurb (under maintenance unit)
+            new()
+            {
+                PropertyId = mayfairFlat8.Property.Id,
+                UnitId = mayfairFlat8.Id,
+                AssignedVendorId = eliteElectric.Id,
+                Title = "Bathroom Full Refurbishment - Flat 8",
+                Description = "Complete bathroom refurb including retiling, new vanity unit, and shower enclosure. Electrical updates for heated towel rail.",
+                Category = MaintenanceCategory.Other,
+                Priority = MaintenancePriority.Low,
+                Status = MaintenanceStatus.InProgress,
+                EstimatedCost = 8500m,
+                ScheduledDate = now.AddDays(-3),
+                Notes = "Anticipated 2-week completion. Unit held off-market during works.",
+                CreatedDate = now.AddDays(-10)
+            },
+            // 4. REPORTED: Emergency - electrical trip at Nile Plaza Shop
+            new()
+            {
+                PropertyId = nileShopG04.Property.Id,
+                UnitId = nileShopG04.Id,
+                Title = "Electrical Circuit Trip - Shop G-04",
+                Description = "Emergency: Main DB fuse tripped and won't reset in vacant unit G-04. Needs inspection before tenant intake.",
+                Category = MaintenanceCategory.Electrical,
+                Priority = MaintenancePriority.Emergency,
+                Status = MaintenanceStatus.Reported,
+                CreatedDate = now.AddDays(-1)
+            }
+        };
+
+        await _context.MaintenanceTickets.AddRangeAsync(tickets);
+        await _context.SaveChangesAsync();
+
+        // Automatically create PropertyExpenses for resolved tickets (mirror of the automated pipeline)
+        var resolvedTickets = tickets.Where(t => t.Status == MaintenanceStatus.Resolved && t.ActualCost > 0).ToList();
+        var expenses = resolvedTickets.Select(ticket => new PropertyExpense
+        {
+            PropertyId = ticket.PropertyId,
+            UnitId = ticket.UnitId,
+            MaintenanceTicketId = ticket.Id,
+            VendorId = ticket.AssignedVendorId,
+            Title = $"Maintenance Work Order: {ticket.Title}",
+            Category = ExpenseCategory.MaintenanceRepair,
+            Amount = ticket.ActualCost!.Value,
+            ExpenseDate = ticket.ResolutionDate!.Value,
+            Notes = ticket.ResolutionNotes,
+            CreatedDate = now
+        }).ToList();
+
+        await _context.Expenses.AddRangeAsync(expenses);
+        await _context.SaveChangesAsync();
+
+        _logger.LogInformation(
+            "Seeded {VendorCount} vendors, {TicketCount} maintenance tickets, and {ExpenseCount} auto-attributed maintenance expenses.",
+            4, tickets.Count, expenses.Count);
+    }
+
+    private async Task SeedOperatingExpensesAsync()
+    {
+        // Skip if expenses already seeded (maintenance seed may have added some)
+        if (await _context.Expenses.CountAsync() > 2)
+        {
+            return;
+        }
+
+        _logger.LogInformation("Seeding recurring property operating expenses...");
+
+        var now = DateTime.UtcNow;
+
+        var sunset = await _context.Properties.FirstAsync(p => p.Code == "SUNSET-DXB");
+        var mayfair = await _context.Properties.FirstAsync(p => p.Code == "MAYFAIR-LDN");
+        var nile = await _context.Properties.FirstAsync(p => p.Code == "NILE-CAI");
+
+        var expenses = new List<PropertyExpense>
+        {
+            // === Sunset Heights (AED) ===
+            new()
+            {
+                PropertyId = sunset.Id,
+                Title = "Building & Contents Insurance – Annual Premium",
+                Category = ExpenseCategory.Insurance,
+                Amount = 45000m,
+                ExpenseDate = new DateTime(2026, 1, 15, 0, 0, 0, DateTimeKind.Utc),
+                PaymentMethod = PaymentMethod.BankTransfer,
+                Notes = "Annual policy premium for property and common area contents. Policy #DXB-INS-2026-881.",
+                CreatedDate = now
+            },
+            new()
+            {
+                PropertyId = sunset.Id,
+                Title = "Dubai Land Department – Annual Service Charge",
+                Category = ExpenseCategory.PropertyTax,
+                Amount = 28000m,
+                ExpenseDate = new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Utc),
+                PaymentMethod = PaymentMethod.BankTransfer,
+                Notes = "RERA registered annual service charge levy.",
+                CreatedDate = now
+            },
+            new()
+            {
+                PropertyId = sunset.Id,
+                Title = "Property Management Fee – Q1 2026",
+                Category = ExpenseCategory.ManagementFee,
+                Amount = 8500m,
+                ExpenseDate = new DateTime(2026, 4, 1, 0, 0, 0, DateTimeKind.Utc),
+                PaymentMethod = PaymentMethod.BankTransfer,
+                Notes = "5% of collected Q1 rent. Invoice #PM-Q1-2026.",
+                CreatedDate = now
+            },
+            new()
+            {
+                PropertyId = sunset.Id,
+                Title = "Property Management Fee – Q2 2026",
+                Category = ExpenseCategory.ManagementFee,
+                Amount = 8500m,
+                ExpenseDate = new DateTime(2026, 7, 1, 0, 0, 0, DateTimeKind.Utc),
+                PaymentMethod = PaymentMethod.BankTransfer,
+                Notes = "5% of collected Q2 rent. Invoice #PM-Q2-2026.",
+                CreatedDate = now
+            },
+            new()
+            {
+                PropertyId = sunset.Id,
+                Title = "HVAC Preventive Maintenance Contract – Jan 2026",
+                Category = ExpenseCategory.Utilities,
+                Amount = 3200m,
+                ExpenseDate = new DateTime(2026, 1, 20, 0, 0, 0, DateTimeKind.Utc),
+                PaymentMethod = PaymentMethod.BankTransfer,
+                Notes = "Monthly Gulf Cooling Experts PPM contract payment.",
+                CreatedDate = now
+            },
+
+            // === Mayfair Court (GBP) ===
+            new()
+            {
+                PropertyId = mayfair.Id,
+                Title = "Building Insurance – Annual Premium",
+                Category = ExpenseCategory.Insurance,
+                Amount = 12000m,
+                ExpenseDate = new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Utc),
+                PaymentMethod = PaymentMethod.BankTransfer,
+                Notes = "Aviva commercial building policy. Policy #LDN-2026-4452.",
+                CreatedDate = now
+            },
+            new()
+            {
+                PropertyId = mayfair.Id,
+                Title = "Westminster Council – Business Rates Q1",
+                Category = ExpenseCategory.PropertyTax,
+                Amount = 4800m,
+                ExpenseDate = new DateTime(2026, 1, 5, 0, 0, 0, DateTimeKind.Utc),
+                PaymentMethod = PaymentMethod.BankTransfer,
+                Notes = "Q1 2026 business rates instalment.",
+                CreatedDate = now
+            },
+            new()
+            {
+                PropertyId = mayfair.Id,
+                Title = "Westminster Council – Business Rates Q2",
+                Category = ExpenseCategory.PropertyTax,
+                Amount = 4800m,
+                ExpenseDate = new DateTime(2026, 4, 5, 0, 0, 0, DateTimeKind.Utc),
+                PaymentMethod = PaymentMethod.BankTransfer,
+                Notes = "Q2 2026 business rates instalment.",
+                CreatedDate = now
+            },
+            new()
+            {
+                PropertyId = mayfair.Id,
+                Title = "Lift & Elevator Annual Service Certificate",
+                Category = ExpenseCategory.Utilities,
+                Amount = 1850m,
+                ExpenseDate = new DateTime(2026, 5, 10, 0, 0, 0, DateTimeKind.Utc),
+                PaymentMethod = PaymentMethod.BankTransfer,
+                Notes = "LOLER compliance certificate renewal and annual service.",
+                CreatedDate = now
+            },
+
+            // === Nile Plaza (USD) ===
+            new()
+            {
+                PropertyId = nile.Id,
+                Title = "Property Insurance – Annual Premium",
+                Category = ExpenseCategory.Insurance,
+                Amount = 9500m,
+                ExpenseDate = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Utc),
+                PaymentMethod = PaymentMethod.BankTransfer,
+                Notes = "AXA Egypt comprehensive building & liability insurance.",
+                CreatedDate = now
+            },
+            new()
+            {
+                PropertyId = nile.Id,
+                Title = "Cairo Governorate Property Tax – H1 2026",
+                Category = ExpenseCategory.PropertyTax,
+                Amount = 6200m,
+                ExpenseDate = new DateTime(2026, 2, 28, 0, 0, 0, DateTimeKind.Utc),
+                PaymentMethod = PaymentMethod.Cash,
+                Notes = "First half-year municipal property tax.",
+                CreatedDate = now
+            },
+            new()
+            {
+                PropertyId = nile.Id,
+                Title = "Landscaping & Common Area – July 2026",
+                Category = ExpenseCategory.CleaningTurnover,
+                Amount = 1400m,
+                ExpenseDate = new DateTime(2026, 7, 31, 0, 0, 0, DateTimeKind.Utc),
+                PaymentMethod = PaymentMethod.Cash,
+                Notes = "Monthly payment to Green Spaces Landscaping for grounds maintenance.",
+                CreatedDate = now
+            },
+            new()
+            {
+                PropertyId = nile.Id,
+                Title = "Generator Fuel & Maintenance – August 2026",
+                Category = ExpenseCategory.Utilities,
+                Amount = 2100m,
+                ExpenseDate = new DateTime(2026, 8, 5, 0, 0, 0, DateTimeKind.Utc),
+                PaymentMethod = PaymentMethod.Cash,
+                Notes = "Emergency backup generator diesel refill and monthly service.",
+                CreatedDate = now
+            }
+        };
+
+        await _context.Expenses.AddRangeAsync(expenses);
+        await _context.SaveChangesAsync();
+
+        _logger.LogInformation("Seeded {Count} recurring operating expenses across all properties.", expenses.Count);
     }
 }
