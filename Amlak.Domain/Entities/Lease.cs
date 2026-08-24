@@ -19,4 +19,6 @@ public class Lease : BaseModel
     public string? Terms { get; set; }
     public string? DocumentUrl { get; set; }
     public string? Notes { get; set; }
+
+    public ICollection<RentPayment> RentPayments { get; set; } = new List<RentPayment>();
 }

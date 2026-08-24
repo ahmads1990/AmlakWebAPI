@@ -2,6 +2,7 @@ using Mapster;
 using Amlak.Application.DTOs.Auth;
 using Amlak.Application.DTOs.Leases;
 using Amlak.Application.DTOs.Properties;
+using Amlak.Application.DTOs.RentRoll;
 using Amlak.Application.DTOs.Tenants;
 using Amlak.Application.DTOs.Units;
 using Amlak.Domain.Entities;
@@ -44,5 +45,15 @@ public static class MappingConfig
 
         TypeAdapterConfig<CreateLeaseDto, Lease>.NewConfig();
         TypeAdapterConfig<UpdateLeaseDto, Lease>.NewConfig();
+
+        TypeAdapterConfig<RentPayment, RentPaymentDto>.NewConfig()
+            .Map(dest => dest.UnitId, src => src.Lease.UnitId)
+            .Map(dest => dest.UnitNumber, src => src.Lease.Unit.UnitNumber)
+            .Map(dest => dest.PropertyId, src => src.Lease.Unit.PropertyId)
+            .Map(dest => dest.PropertyName, src => src.Lease.Unit.Property.Name)
+            .Map(dest => dest.PropertyCode, src => src.Lease.Unit.Property.Code)
+            .Map(dest => dest.NativeCurrency, src => src.Lease.Unit.Property.NativeCurrency)
+            .Map(dest => dest.TenantId, src => src.Lease.TenantId)
+            .Map(dest => dest.TenantName, src => $"{src.Lease.Tenant.FirstName} {src.Lease.Tenant.LastName}".Trim());
     }
 }
