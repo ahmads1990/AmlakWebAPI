@@ -20,13 +20,8 @@
 *.db-wal
 *.sqlite
 
-# Agent tracking
+# Agent private files (Only ROADMAP.md is tracked in agent/)
 agent/*
-!agent/RULES.md
-!agent/rules.md
 !agent/ROADMAP.md
-!agent/sessions
-agent/sessions/*
-!agent/sessions/.gitkeep
 
 Amlak.API/appsettings.json
