@@ -9,4 +9,5 @@ public interface ILeaseService
     Task<(LeaseOperationResult Result, int Id)> CreateLeaseAsync(CreateLeaseDto dto, CancellationToken cancellationToken = default);
     Task<LeaseOperationResult> UpdateLeaseAsync(int id, UpdateLeaseDto dto, CancellationToken cancellationToken = default);
     Task<LeaseOperationResult> TerminateLeaseAsync(int id, TerminateLeaseDto dto, CancellationToken cancellationToken = default);
+    Task<(LeaseOperationResult Result, int NewLeaseId)> RenewLeaseAsync(int leaseId, RenewLeaseDto dto, CancellationToken cancellationToken = default);
 }

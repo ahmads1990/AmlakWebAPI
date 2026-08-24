@@ -124,4 +124,30 @@ public class LeasesController : BaseController
             _ => BadRequest(new ErrorResponse<object>(result.ToApiErrorCode()))
         };
     }
+
+    /// <summary>
+    /// Executes a 1-click lease renewal with rent escalation presets or custom rate.
+    /// </summary>
+    [HttpPost("{id:int}/renew")]
+    [ProducesResponseType(typeof(SuccessResponse<int>), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ErrorResponse<int>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorResponse<int>), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorResponse<int>), StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<ApiResponse<int>>> Renew(
+        int id,
+        [FromBody] RenewLeaseDto request,
+        CancellationToken cancellationToken)
+    {
+        var (result, newLeaseId) = await _leaseService.RenewLeaseAsync(id, request, cancellationToken);
+
+        return result switch
+        {
+            LeaseOperationResult.Success => CreatedAtAction(nameof(GetById), new { id = newLeaseId }, new SuccessResponse<int>(newLeaseId, "Lease agreement renewed successfully.")),
+            LeaseOperationResult.NotFound => NotFound(new ErrorResponse<int>(result.ToApiErrorCode())),
+            LeaseOperationResult.OverlappingLease => Conflict(new ErrorResponse<int>(result.ToApiErrorCode())),
+            LeaseOperationResult.InvalidStatusTransition => BadRequest(new ErrorResponse<int>(result.ToApiErrorCode())),
+            LeaseOperationResult.ValidationFailed => BadRequest(new ErrorResponse<int>(result.ToApiErrorCode())),
+            _ => BadRequest(new ErrorResponse<int>(result.ToApiErrorCode()))
+        };
+    }
 }

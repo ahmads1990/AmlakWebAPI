@@ -237,6 +237,96 @@ public class LeaseService : ILeaseService
         return LeaseOperationResult.Success;
     }
 
+    public async Task<(LeaseOperationResult Result, int NewLeaseId)> RenewLeaseAsync(
+        int leaseId,
+        RenewLeaseDto dto,
+        CancellationToken cancellationToken = default)
+    {
+        if (leaseId <= 0)
+        {
+            return (LeaseOperationResult.ValidationFailed, 0);
+        }
+
+        var existingLease = await _context.Leases
+            .Include(l => l.Unit)
+            .Include(l => l.Tenant)
+            .FirstOrDefaultAsync(l => l.Id == leaseId, cancellationToken);
+
+        if (existingLease is null)
+        {
+            _logger.LogWarning("Lease renewal failed: Existing lease {LeaseId} not found", leaseId);
+            return (LeaseOperationResult.NotFound, 0);
+        }
+
+        if (existingLease.Status != LeaseStatus.Active && existingLease.Status != LeaseStatus.Expired)
+        {
+            _logger.LogWarning("Lease renewal failed: Lease {LeaseId} is in {Status} status and cannot be renewed", leaseId, existingLease.Status);
+            return (LeaseOperationResult.InvalidStatusTransition, 0);
+        }
+
+        // Calculate new rent based on explicit value or escalation percentage preset
+        decimal newRent;
+        if (dto.NewMonthlyRent.HasValue && dto.NewMonthlyRent.Value > 0)
+        {
+            newRent = dto.NewMonthlyRent.Value;
+        }
+        else if (dto.EscalationPercentage.HasValue)
+        {
+            newRent = Math.Round(existingLease.MonthlyRent * (1m + (dto.EscalationPercentage.Value / 100m)), 2);
+        }
+        else
+        {
+            newRent = existingLease.MonthlyRent;
+        }
+
+        // Invariant Guard: Check overlapping active leases (excluding current lease being renewed)
+        var hasOverlap = await _context.Leases.AnyAsync(l =>
+            l.UnitId == existingLease.UnitId &&
+            l.Id != leaseId &&
+            l.Status == LeaseStatus.Active &&
+            l.StartDate < dto.EndDate &&
+            dto.StartDate < l.EndDate,
+            cancellationToken);
+
+        if (hasOverlap)
+        {
+            _logger.LogWarning("Lease renewal failed: Overlapping active lease exists for Unit {UnitId} in renewal range {StartDate} - {EndDate}",
+                existingLease.UnitId, dto.StartDate, dto.EndDate);
+            return (LeaseOperationResult.OverlappingLease, 0);
+        }
+
+        // Mark existing lease as Renewed
+        existingLease.Status = LeaseStatus.Renewed;
+
+        // Create new consecutive active lease
+        var newLease = new Lease
+        {
+            UnitId = existingLease.UnitId,
+            TenantId = existingLease.TenantId,
+            StartDate = dto.StartDate,
+            EndDate = dto.EndDate,
+            MonthlyRent = newRent,
+            SecurityDeposit = dto.SecurityDeposit ?? existingLease.SecurityDeposit,
+            PaymentDueDay = dto.PaymentDueDay ?? existingLease.PaymentDueDay,
+            Status = LeaseStatus.Active,
+            Terms = dto.Terms?.Trim() ?? existingLease.Terms,
+            DocumentUrl = dto.DocumentUrl?.Trim(),
+            Notes = dto.Notes?.Trim() ?? $"Renewed from Lease #{existingLease.Id}"
+        };
+
+        // Ensure unit is active and marked occupied
+        existingLease.Unit.Status = UnitStatus.Occupied;
+        existingLease.Unit.VacantSince = null;
+
+        await _context.Leases.AddAsync(newLease, cancellationToken);
+        await _context.SaveChangesAsync(cancellationToken);
+
+        _logger.LogInformation("Lease {OldLeaseId} successfully renewed into Lease {NewLeaseId} for Unit {UnitId} at rent {NewRent}",
+            leaseId, newLease.Id, newLease.UnitId, newRent);
+
+        return (LeaseOperationResult.Success, newLease.Id);
+    }
+
     #endregion
 
     #region Private Methods
