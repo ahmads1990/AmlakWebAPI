@@ -2,6 +2,7 @@ using Mapster;
 using Amlak.Application.DTOs.Auth;
 using Amlak.Application.DTOs.Leases;
 using Amlak.Application.DTOs.Properties;
+using Amlak.Application.DTOs.Maintenance;
 using Amlak.Application.DTOs.RentRoll;
 using Amlak.Application.DTOs.Tenants;
 using Amlak.Application.DTOs.Units;
@@ -60,5 +61,19 @@ public static class MappingConfig
         TypeAdapterConfig<Vendor, VendorDto>.NewConfig();
         TypeAdapterConfig<CreateVendorDto, Vendor>.NewConfig();
         TypeAdapterConfig<UpdateVendorDto, Vendor>.NewConfig();
+
+        TypeAdapterConfig<MaintenanceTicket, MaintenanceTicketDto>.NewConfig()
+            .Map(dest => dest.PropertyName, src => src.Property.Name)
+            .Map(dest => dest.PropertyCode, src => src.Property.Code)
+            .Map(dest => dest.NativeCurrency, src => src.Property.NativeCurrency)
+            .Map(dest => dest.UnitNumber, src => src.Unit != null ? src.Unit.UnitNumber : null)
+            .Map(dest => dest.TenantName, src => src.Tenant != null ? $"{src.Tenant.FirstName} {src.Tenant.LastName}".Trim() : null)
+            .Map(dest => dest.TenantPhone, src => src.Tenant != null ? src.Tenant.PhoneNumber : null)
+            .Map(dest => dest.VendorCompanyName, src => src.AssignedVendor != null ? src.AssignedVendor.CompanyName : null)
+            .Map(dest => dest.VendorContactPerson, src => src.AssignedVendor != null ? src.AssignedVendor.ContactPerson : null)
+            .Map(dest => dest.VendorPhone, src => src.AssignedVendor != null ? src.AssignedVendor.PhoneNumber : null);
+
+        TypeAdapterConfig<CreateMaintenanceTicketDto, MaintenanceTicket>.NewConfig();
+        TypeAdapterConfig<UpdateMaintenanceTicketDto, MaintenanceTicket>.NewConfig();
     }
 }
