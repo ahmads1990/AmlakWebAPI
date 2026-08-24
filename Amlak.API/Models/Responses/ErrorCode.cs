@@ -55,6 +55,15 @@ public enum ApiErrorCode
     [ErrorMessage("Cannot perform this action because the property has active units")]
     PropertyHasActiveUnits = 3011,
 
+    [ErrorMessage("A unit with this number already exists for this property")]
+    DuplicateUnitNumber = 3020,
+
+    [ErrorMessage("Invalid unit status transition")]
+    InvalidUnitStatusTransition = 3021,
+
+    [ErrorMessage("Cannot perform this action because the unit has an active lease")]
+    UnitHasActiveLease = 3022,
+
     // Server Errors (5000-5999)
     [ErrorMessage("An unexpected server error occurred")]
     InternalServerError = 5000

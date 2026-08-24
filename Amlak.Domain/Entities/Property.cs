@@ -15,4 +15,6 @@ public class Property : BaseModel
     public string? Description { get; set; }
     public string? ImageUrl { get; set; }
     public int TotalUnitsCount { get; set; }
+
+    public ICollection<Unit> Units { get; set; } = new List<Unit>();
 }

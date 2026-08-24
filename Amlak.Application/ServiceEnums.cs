@@ -24,6 +24,18 @@ public enum PropertyOperationResult
     UnknownError
 }
 
+public enum UnitOperationResult
+{
+    Success,
+    NotFound,
+    PropertyNotFound,
+    DuplicateUnitNumber,
+    ValidationFailed,
+    InvalidStatusTransition,
+    HasActiveLease,
+    UnknownError
+}
+
 public enum SortingDirection
 {
     Ascending = 0,

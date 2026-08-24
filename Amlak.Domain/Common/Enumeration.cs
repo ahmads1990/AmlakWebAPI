@@ -19,3 +19,24 @@ public enum PropertyType
     OfficeBuilding = 5,
     IndustrialWarehouse = 6
 }
+
+public enum UnitType
+{
+    Studio = 0,
+    OneBedroom = 1,
+    TwoBedroom = 2,
+    ThreeBedroom = 3,
+    Penthouse = 4,
+    RetailShop = 5,
+    OfficeSpace = 6,
+    Warehouse = 7,
+    Other = 8
+}
+
+public enum UnitStatus
+{
+    Available = 0,
+    Occupied = 1,
+    Turnover = 2,
+    UnderMaintenance = 3
+}

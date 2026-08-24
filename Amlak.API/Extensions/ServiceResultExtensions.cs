@@ -34,4 +34,19 @@ public static class ServiceResultExtensions
             _ => ApiErrorCode.InternalServerError
         };
     }
+
+    public static ApiErrorCode ToApiErrorCode(this UnitOperationResult result)
+    {
+        return result switch
+        {
+            UnitOperationResult.Success => ApiErrorCode.None,
+            UnitOperationResult.NotFound => ApiErrorCode.UnitNotFound,
+            UnitOperationResult.PropertyNotFound => ApiErrorCode.PropertyNotFound,
+            UnitOperationResult.DuplicateUnitNumber => ApiErrorCode.DuplicateUnitNumber,
+            UnitOperationResult.ValidationFailed => ApiErrorCode.ValidationFailed,
+            UnitOperationResult.InvalidStatusTransition => ApiErrorCode.InvalidUnitStatusTransition,
+            UnitOperationResult.HasActiveLease => ApiErrorCode.UnitHasActiveLease,
+            _ => ApiErrorCode.InternalServerError
+        };
+    }
 }

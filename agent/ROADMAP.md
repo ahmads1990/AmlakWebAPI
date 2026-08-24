@@ -60,13 +60,13 @@ flowchart LR
   * **Service Implementation**: `PropertyService.cs` (CRUD, pagination, property summary statistics).
   * **API & Presentation**: `PropertiesController.cs` with CRUD & summary endpoints, `ServiceResultExtensions.cs` error mapping.
   * **Testing**: Unit tests for property service, validation rules, and result mappings.
-* [ ] **2.2: Unit Management Feature**:
-  * **Domain**: `Unit.cs` entity (flat in `Entities/`), `UnitType`, `UnitStatus` enums in `Common/Enumeration.cs`.
-  * **Infrastructure**: `UnitConfiguration.cs` (composite unique index on `PropertyId` + `UnitNumber`), register `DbSet<Unit>` in `AppDbContext.cs`.
-  * **Application**: `UnitDto`, `CreateUnitDto`, `UpdateUnitDto`, `UnitStatusUpdateDto`, `UnitOperationResult` in `ServiceEnums.cs`, Mapster mapping configs, FluentValidation validators.
-  * **Service Implementation**: `UnitService.cs` (CRUD, status transitions, days vacant tracking, asking rent calculations).
-  * **API & Presentation**: `UnitsController.cs` with CRUD, status update, and unit drawer summary endpoints, `ServiceResultExtensions.cs` error mapping.
-  * **Testing**: Unit tests for unit status transitions, duplicate unit number constraints, and validation rules.
+* [x] **2.2: Unit Management Feature**:
+  * **Domain**: `Unit.cs` entity (flat in `Entities/`), `UnitType` and `UnitStatus` enums in `Common/Enumeration.cs`.
+  * **Infrastructure**: `UnitConfiguration.cs` (composite index on `PropertyId` + `UnitNumber`), register `DbSet<Unit>` in `AppDbContext.cs`.
+  * **Application**: `UnitDto`, `CreateUnitDto`, `UpdateUnitDto`, `ListUnitsDto`, `UnitStatusUpdateDto`, `UnitDrawerSummaryDto`, `UnitOperationResult` in `ServiceEnums.cs`, Mapster mapping configs, FluentValidation validators.
+  * **Service Implementation**: `UnitService.cs` (CRUD, status transitions, days vacant tracking, asking rent calculation, unit drawer statistics).
+  * **API & Presentation**: `UnitsController.cs` with CRUD, status patch, drawer summary endpoints, `ServiceResultExtensions.cs` error mapping.
+  * **Testing**: Unit tests for unit service, vacancy metrics, validation rules, and result mappings.
 * [ ] **2.3: Tenant Management Feature**:
   * **Domain**: `Tenant.cs` entity (flat in `Entities/`), `TenantStatus` enum in `Common/Enumeration.cs`.
   * **Infrastructure**: `TenantConfiguration.cs` (indexes on Email, NationalId, Phone), register `DbSet<Tenant>` in `AppDbContext.cs`.
