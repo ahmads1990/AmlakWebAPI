@@ -1,5 +1,6 @@
 using Mapster;
 using Amlak.Application.DTOs.Auth;
+using Amlak.Application.DTOs.Expenses;
 using Amlak.Application.DTOs.Leases;
 using Amlak.Application.DTOs.Properties;
 using Amlak.Application.DTOs.Maintenance;
@@ -75,5 +76,16 @@ public static class MappingConfig
 
         TypeAdapterConfig<CreateMaintenanceTicketDto, MaintenanceTicket>.NewConfig();
         TypeAdapterConfig<UpdateMaintenanceTicketDto, MaintenanceTicket>.NewConfig();
+
+        TypeAdapterConfig<PropertyExpense, PropertyExpenseDto>.NewConfig()
+            .Map(dest => dest.PropertyName, src => src.Property.Name)
+            .Map(dest => dest.PropertyCode, src => src.Property.Code)
+            .Map(dest => dest.NativeCurrency, src => src.Property.NativeCurrency)
+            .Map(dest => dest.UnitNumber, src => src.Unit != null ? src.Unit.UnitNumber : null)
+            .Map(dest => dest.MaintenanceTicketTitle, src => src.MaintenanceTicket != null ? src.MaintenanceTicket.Title : null)
+            .Map(dest => dest.VendorCompanyName, src => src.Vendor != null ? src.Vendor.CompanyName : null);
+
+        TypeAdapterConfig<CreateExpenseDto, PropertyExpense>.NewConfig();
+        TypeAdapterConfig<UpdateExpenseDto, PropertyExpense>.NewConfig();
     }
 }

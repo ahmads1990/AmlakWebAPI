@@ -24,6 +24,7 @@ public class AppDbContext : DbContext
     public DbSet<RentPayment> RentPayments => Set<RentPayment>();
     public DbSet<Vendor> Vendors => Set<Vendor>();
     public DbSet<MaintenanceTicket> MaintenanceTickets => Set<MaintenanceTicket>();
+    public DbSet<PropertyExpense> Expenses => Set<PropertyExpense>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

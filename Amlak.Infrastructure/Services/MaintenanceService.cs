@@ -307,9 +307,41 @@ public class MaintenanceService : IMaintenanceService
         ticket.ResolutionDate = dto.ResolutionDate ?? DateTime.UtcNow;
         ticket.ResolutionNotes = dto.ResolutionNotes;
 
+        // Automated Cost-to-Expense Pipeline: automatically create or update linked PropertyExpense
+        if (dto.ActualCost > 0)
+        {
+            var existingExpense = await _context.Expenses
+                .FirstOrDefaultAsync(e => e.MaintenanceTicketId == ticket.Id, cancellationToken);
+
+            if (existingExpense != null)
+            {
+                existingExpense.Amount = dto.ActualCost;
+                existingExpense.ExpenseDate = ticket.ResolutionDate.Value;
+                existingExpense.Notes = dto.ResolutionNotes;
+                existingExpense.VendorId = ticket.AssignedVendorId;
+            }
+            else
+            {
+                var expense = new PropertyExpense
+                {
+                    PropertyId = ticket.PropertyId,
+                    UnitId = ticket.UnitId,
+                    MaintenanceTicketId = ticket.Id,
+                    VendorId = ticket.AssignedVendorId,
+                    Title = $"Maintenance Work Order: {ticket.Title}",
+                    Category = ExpenseCategory.MaintenanceRepair,
+                    Amount = dto.ActualCost,
+                    ExpenseDate = ticket.ResolutionDate.Value,
+                    Notes = dto.ResolutionNotes
+                };
+
+                await _context.Expenses.AddAsync(expense, cancellationToken);
+            }
+        }
+
         await _context.SaveChangesAsync(cancellationToken);
 
-        _logger.LogInformation("Resolved maintenance ticket ID {TicketId} with actual cost {ActualCost}",
+        _logger.LogInformation("Resolved maintenance ticket ID {TicketId} with actual cost {ActualCost} and attributed expense",
             ticket.Id, dto.ActualCost);
 
         return MaintenanceOperationResult.Success;
