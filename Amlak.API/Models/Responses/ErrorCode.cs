@@ -88,6 +88,24 @@ public enum ApiErrorCode
     [ErrorMessage("This rent payment record has already been settled in full")]
     PaymentAlreadySettled = 3051,
 
+    [ErrorMessage("Vendor not found")]
+    VendorNotFound = 3060,
+
+    [ErrorMessage("A vendor with this email already exists")]
+    DuplicateVendorEmail = 3061,
+
+    [ErrorMessage("Cannot perform this action because the vendor has active maintenance tickets")]
+    VendorHasActiveTickets = 3062,
+
+    [ErrorMessage("Maintenance ticket not found")]
+    MaintenanceTicketNotFound = 3070,
+
+    [ErrorMessage("Invalid maintenance ticket status transition")]
+    InvalidMaintenanceStatusTransition = 3071,
+
+    [ErrorMessage("Property expense record not found")]
+    ExpenseNotFound = 3080,
+
     // Server Errors (5000-5999)
     [ErrorMessage("An unexpected server error occurred")]
     InternalServerError = 5000

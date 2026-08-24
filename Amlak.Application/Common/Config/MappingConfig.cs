@@ -5,6 +5,7 @@ using Amlak.Application.DTOs.Properties;
 using Amlak.Application.DTOs.RentRoll;
 using Amlak.Application.DTOs.Tenants;
 using Amlak.Application.DTOs.Units;
+using Amlak.Application.DTOs.Vendors;
 using Amlak.Domain.Entities;
 
 namespace Amlak.Application.Common.Config;
@@ -55,5 +56,9 @@ public static class MappingConfig
             .Map(dest => dest.NativeCurrency, src => src.Lease.Unit.Property.NativeCurrency)
             .Map(dest => dest.TenantId, src => src.Lease.TenantId)
             .Map(dest => dest.TenantName, src => $"{src.Lease.Tenant.FirstName} {src.Lease.Tenant.LastName}".Trim());
+
+        TypeAdapterConfig<Vendor, VendorDto>.NewConfig();
+        TypeAdapterConfig<CreateVendorDto, Vendor>.NewConfig();
+        TypeAdapterConfig<UpdateVendorDto, Vendor>.NewConfig();
     }
 }

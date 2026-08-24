@@ -93,4 +93,47 @@ public static class ServiceResultExtensions
             _ => ApiErrorCode.InternalServerError
         };
     }
+
+    public static ApiErrorCode ToApiErrorCode(this VendorOperationResult result)
+    {
+        return result switch
+        {
+            VendorOperationResult.Success => ApiErrorCode.None,
+            VendorOperationResult.NotFound => ApiErrorCode.VendorNotFound,
+            VendorOperationResult.DuplicateEmail => ApiErrorCode.DuplicateVendorEmail,
+            VendorOperationResult.ValidationFailed => ApiErrorCode.ValidationFailed,
+            VendorOperationResult.HasActiveTickets => ApiErrorCode.VendorHasActiveTickets,
+            _ => ApiErrorCode.InternalServerError
+        };
+    }
+
+    public static ApiErrorCode ToApiErrorCode(this MaintenanceOperationResult result)
+    {
+        return result switch
+        {
+            MaintenanceOperationResult.Success => ApiErrorCode.None,
+            MaintenanceOperationResult.NotFound => ApiErrorCode.MaintenanceTicketNotFound,
+            MaintenanceOperationResult.PropertyNotFound => ApiErrorCode.PropertyNotFound,
+            MaintenanceOperationResult.UnitNotFound => ApiErrorCode.UnitNotFound,
+            MaintenanceOperationResult.TenantNotFound => ApiErrorCode.TenantNotFound,
+            MaintenanceOperationResult.VendorNotFound => ApiErrorCode.VendorNotFound,
+            MaintenanceOperationResult.InvalidStatusTransition => ApiErrorCode.InvalidMaintenanceStatusTransition,
+            MaintenanceOperationResult.ValidationFailed => ApiErrorCode.ValidationFailed,
+            _ => ApiErrorCode.InternalServerError
+        };
+    }
+
+    public static ApiErrorCode ToApiErrorCode(this ExpenseOperationResult result)
+    {
+        return result switch
+        {
+            ExpenseOperationResult.Success => ApiErrorCode.None,
+            ExpenseOperationResult.NotFound => ApiErrorCode.ExpenseNotFound,
+            ExpenseOperationResult.PropertyNotFound => ApiErrorCode.PropertyNotFound,
+            ExpenseOperationResult.UnitNotFound => ApiErrorCode.UnitNotFound,
+            ExpenseOperationResult.VendorNotFound => ApiErrorCode.VendorNotFound,
+            ExpenseOperationResult.ValidationFailed => ApiErrorCode.ValidationFailed,
+            _ => ApiErrorCode.InternalServerError
+        };
+    }
 }

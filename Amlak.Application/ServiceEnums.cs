@@ -71,6 +71,40 @@ public enum RentRollOperationResult
     UnknownError
 }
 
+public enum VendorOperationResult
+{
+    Success,
+    NotFound,
+    DuplicateEmail,
+    ValidationFailed,
+    HasActiveTickets,
+    UnknownError
+}
+
+public enum MaintenanceOperationResult
+{
+    Success,
+    NotFound,
+    PropertyNotFound,
+    UnitNotFound,
+    TenantNotFound,
+    VendorNotFound,
+    InvalidStatusTransition,
+    ValidationFailed,
+    UnknownError
+}
+
+public enum ExpenseOperationResult
+{
+    Success,
+    NotFound,
+    PropertyNotFound,
+    UnitNotFound,
+    VendorNotFound,
+    ValidationFailed,
+    UnknownError
+}
+
 public enum SortingDirection
 {
     Ascending = 0,

@@ -75,3 +75,64 @@ public enum PaymentMethod
     Cash = 3,
     Other = 4
 }
+
+public enum VendorSpecialty
+{
+    GeneralContractor = 0,
+    Plumbing = 1,
+    Electrical = 2,
+    HVAC = 3,
+    Carpentry = 4,
+    Painting = 5,
+    Cleaning = 6,
+    Roofing = 7,
+    ApplianceRepair = 8,
+    PestControl = 9,
+    Other = 10
+}
+
+public enum MaintenanceCategory
+{
+    Plumbing = 0,
+    Electrical = 1,
+    HVAC = 2,
+    Appliance = 3,
+    Structural = 4,
+    Painting = 5,
+    Cleaning = 6,
+    Security = 7,
+    Other = 8
+}
+
+public enum MaintenancePriority
+{
+    Low = 0,
+    Medium = 1,
+    High = 2,
+    Emergency = 3
+}
+
+public enum MaintenanceStatus
+{
+    Reported = 0,
+    Assigned = 1,
+    InProgress = 2,
+    OnHold = 3,
+    Resolved = 4,
+    Closed = 5,
+    Cancelled = 6
+}
+
+public enum ExpenseCategory
+{
+    MaintenanceRepair = 0,
+    Utilities = 1,
+    PropertyTax = 2,
+    Insurance = 3,
+    ManagementFee = 4,
+    MarketingAdvertising = 5,
+    LegalProfessional = 6,
+    CleaningTurnover = 7,
+    CapitalImprovement = 8,
+    Other = 9
+}
