@@ -33,6 +33,7 @@ public class AppDbSeeder
             await SeedLeasesAndRentRollAsync();
             await SeedVendorsAndMaintenanceAsync();
             await SeedOperatingExpensesAsync();
+            await SeedCurrencyRatesAsync();
         }
         catch (Exception ex)
         {
@@ -856,5 +857,34 @@ public class AppDbSeeder
         await _context.SaveChangesAsync();
 
         _logger.LogInformation("Seeded {Count} recurring operating expenses across all properties.", expenses.Count);
+    }
+
+    private async Task SeedCurrencyRatesAsync()
+    {
+        if (await _context.CurrencyRates.AnyAsync())
+        {
+            return;
+        }
+
+        _logger.LogInformation("Seeding default multi-currency exchange rates to USD base...");
+
+        var now = DateTime.UtcNow;
+
+        var rates = new List<CurrencyRate>
+        {
+            new() { SourceCurrency = "USD", TargetCurrency = "USD", ExchangeRate = 1.0000m, EffectiveDate = now, Notes = "Base Portfolio Currency" },
+            new() { SourceCurrency = "AED", TargetCurrency = "USD", ExchangeRate = 0.2723m, EffectiveDate = now, Notes = "UAE Dirham standard peg rate" },
+            new() { SourceCurrency = "GBP", TargetCurrency = "USD", ExchangeRate = 1.2800m, EffectiveDate = now, Notes = "British Pound Sterling" },
+            new() { SourceCurrency = "EUR", TargetCurrency = "USD", ExchangeRate = 1.0800m, EffectiveDate = now, Notes = "Euro" },
+            new() { SourceCurrency = "SAR", TargetCurrency = "USD", ExchangeRate = 0.2666m, EffectiveDate = now, Notes = "Saudi Riyal" },
+            new() { SourceCurrency = "EGP", TargetCurrency = "USD", ExchangeRate = 0.0205m, EffectiveDate = now, Notes = "Egyptian Pound" },
+            new() { SourceCurrency = "KWD", TargetCurrency = "USD", ExchangeRate = 3.2600m, EffectiveDate = now, Notes = "Kuwaiti Dinar" },
+            new() { SourceCurrency = "QAR", TargetCurrency = "USD", ExchangeRate = 0.2747m, EffectiveDate = now, Notes = "Qatari Riyal" }
+        };
+
+        await _context.CurrencyRates.AddRangeAsync(rates);
+        await _context.SaveChangesAsync();
+
+        _logger.LogInformation("Seeded {Count} currency exchange rates successfully.", rates.Count);
     }
 }

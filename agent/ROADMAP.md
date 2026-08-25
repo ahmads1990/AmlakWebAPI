@@ -122,17 +122,21 @@ flowchart LR
 
 ---
 
-### 🟢 Phase 5: Executive Dashboard & Multi-Currency Engine
-* [ ] **5.1: Multi-Currency Service**:
-  * CurrencyRate.cs & ICurrencyService (Base portfolio currency + static conversion rates).
-  * Financial normalization engine converting property-native revenues to base portfolio currency.
-* [ ] **5.2: Executive Analytics Service**:
-  * IDashboardService & DashboardController.cs:
-    * Action Radar: Overdue payments count & amount, leases expiring within 30/60 days, emergency unassigned tickets.
-    * Portfolio Cash Flow: Expected Rent, Collected Rent, Expenses, Net Operating Income (NOI).
-    * Vacancy Loss Ticker: Cumulative dollars lost across all vacant units.
-    * Property Health Scorecards: Algorithmic grade (A/B/C/F) per asset.
-* **Git Milestone**: `Implement executive dashboard, action radar, and multi-currency consolidation`
+### ✅ Phase 5: Executive Dashboard & Multi-Currency Engine
+* [x] **5.1: Multi-Currency Service & Financial Normalization Engine**:
+  * CurrencyRate.cs & `ICurrencyService` (Base portfolio currency + static conversion rates).
+  * Financial normalization engine converting property-native revenues to base portfolio currency (USD).
+  * `CurrenciesController.cs` (GetRates, GetRate, Convert, SetRate).
+* [x] **5.2: Executive Analytics Service**:
+  * `IDashboardService` & `DashboardController.cs`:
+    * Action Radar: Overdue payments count & amount, leases expiring within 30/60 days, emergency unassigned tickets, turnover/vacant units.
+    * Portfolio Cash Flow: Expected Rent, Collected Rent, Expenses, Net Operating Income (NOI), monthly trends.
+    * Vacancy Loss Ticker: Cumulative dollars lost across all vacant units normalized to USD.
+    * Property Health Scorecards: Algorithmic health grade (A/B/C/F, Score 0-100) per asset.
+* [x] **5.3: Database Migration & Phase 5 Demo Seeder Integration**:
+  * EF Core Migration: `Add_Currency_Rates`.
+  * `AppDbSeeder.cs` extended with default multi-currency exchange rates (AED, GBP, EUR, SAR, EGP, KWD, QAR).
+* **Git Milestone**: `Add currency rates database migration with executive dashboard demo seed data`
 
 ---
 
