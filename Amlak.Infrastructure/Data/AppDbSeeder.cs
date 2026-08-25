@@ -34,6 +34,7 @@ public class AppDbSeeder
             await SeedVendorsAndMaintenanceAsync();
             await SeedOperatingExpensesAsync();
             await SeedCurrencyRatesAsync();
+            await SeedRentalApplicationsAsync();
         }
         catch (Exception ex)
         {
@@ -886,5 +887,121 @@ public class AppDbSeeder
         await _context.SaveChangesAsync();
 
         _logger.LogInformation("Seeded {Count} currency exchange rates successfully.", rates.Count);
+    }
+
+    private async Task SeedRentalApplicationsAsync()
+    {
+        if (await _context.RentalApplications.AnyAsync())
+        {
+            return;
+        }
+
+        _logger.LogInformation("Seeding demo rental applications...");
+
+        var now = DateTime.UtcNow;
+
+        var sunset402 = await _context.Units
+            .Include(u => u.Property)
+            .FirstAsync(u => u.UnitNumber == "402" && u.Property.Code == "SUNSET-DXB");
+
+        var mayfairFlat4 = await _context.Units
+            .Include(u => u.Property)
+            .FirstAsync(u => u.UnitNumber == "Flat 4" && u.Property.Code == "MAYFAIR-LDN");
+
+        var nileShopG04 = await _context.Units
+            .Include(u => u.Property)
+            .FirstAsync(u => u.UnitNumber == "Shop G-04" && u.Property.Code == "NILE-CAI");
+
+        var nileSuite502 = await _context.Units
+            .Include(u => u.Property)
+            .FirstAsync(u => u.UnitNumber == "Suite 502" && u.Property.Code == "NILE-CAI");
+
+        var applications = new List<RentalApplication>
+        {
+            // 1. PENDING: Nour El-Din applying for Sunset Heights 402
+            new()
+            {
+                PropertyId = sunset402.PropertyId,
+                UnitId = sunset402.Id,
+                ApplicantFirstName = "Nour",
+                ApplicantLastName = "El-Din",
+                Email = "nour.eldin@example.com",
+                PhoneNumber = "+971501234567",
+                NationalId = "784-1995-1234567-3",
+                EmploymentStatus = EmploymentStatus.Employed,
+                EmployerName = "Tech Solutions Dubai",
+                JobTitle = "Senior Software Architect",
+                AnnualIncome = 180000m,
+                PreferredMoveInDate = now.AddDays(14),
+                LeaseTermMonths = 12,
+                Status = ApplicationStatus.Pending,
+                CreatedDate = now.AddDays(-2)
+            },
+            // 2. UNDER REVIEW: Liam Smith applying for Mayfair Flat 4
+            new()
+            {
+                PropertyId = mayfairFlat4.PropertyId,
+                UnitId = mayfairFlat4.Id,
+                ApplicantFirstName = "Liam",
+                ApplicantLastName = "Smith",
+                Email = "liam.smith@example.co.uk",
+                PhoneNumber = "+447922233445",
+                NationalId = "UK-11223344",
+                EmploymentStatus = EmploymentStatus.Employed,
+                EmployerName = "Westminster Financial Services",
+                JobTitle = "Investment Analyst",
+                AnnualIncome = 85000m,
+                PreferredMoveInDate = now.AddDays(7),
+                LeaseTermMonths = 12,
+                Status = ApplicationStatus.UnderReview,
+                ReviewNotes = "Credit check references received. Awaiting proof of income bank statement.",
+                CreatedDate = now.AddDays(-5)
+            },
+            // 3. REJECTED: Low credit score applicant for Nile Plaza Shop G-04
+            new()
+            {
+                PropertyId = nileShopG04.PropertyId,
+                UnitId = nileShopG04.Id,
+                ApplicantFirstName = "Hassan",
+                ApplicantLastName = "Mahmoud",
+                Email = "hassan.m@example.eg",
+                PhoneNumber = "+201011223344",
+                NationalId = "EGY-28501011234567",
+                EmploymentStatus = EmploymentStatus.BusinessOwner,
+                EmployerName = "Cairo Retail Startups",
+                AnnualIncome = 35000m,
+                PreferredMoveInDate = now.AddDays(30),
+                LeaseTermMonths = 24,
+                Status = ApplicationStatus.Rejected,
+                RejectionReason = "High risk debt ratio and insufficient business trade license capital guarantee.",
+                ReviewNotes = "Applicant notified via official rejection letter.",
+                ReviewedDate = now.AddDays(-1),
+                CreatedDate = now.AddDays(-6)
+            },
+            // 4. PENDING: High-earning diplomat applying for Nile Penthouse 502
+            new()
+            {
+                PropertyId = nileSuite502.PropertyId,
+                UnitId = nileSuite502.Id,
+                ApplicantFirstName = "Antoine",
+                ApplicantLastName = "Dupont",
+                Email = "antoine.dupont@example.fr",
+                PhoneNumber = "+201088776655",
+                NationalId = "FRA-99887766",
+                EmploymentStatus = EmploymentStatus.Employed,
+                EmployerName = "French Embassy in Cairo",
+                JobTitle = "Diplomatic Officer",
+                AnnualIncome = 120000m,
+                PreferredMoveInDate = now.AddDays(10),
+                LeaseTermMonths = 12,
+                Status = ApplicationStatus.Pending,
+                CreatedDate = now.AddHours(-12)
+            }
+        };
+
+        await _context.RentalApplications.AddRangeAsync(applications);
+        await _context.SaveChangesAsync();
+
+        _logger.LogInformation("Seeded {Count} demo rental applications successfully.", applications.Count);
     }
 }
