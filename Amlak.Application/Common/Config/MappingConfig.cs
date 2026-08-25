@@ -1,4 +1,5 @@
 using Mapster;
+using Amlak.Application.DTOs.Applications;
 using Amlak.Application.DTOs.Auth;
 using Amlak.Application.DTOs.Currencies;
 using Amlak.Application.DTOs.Expenses;
@@ -91,5 +92,15 @@ public static class MappingConfig
 
         TypeAdapterConfig<CurrencyRate, CurrencyRateDto>.NewConfig();
         TypeAdapterConfig<SetExchangeRateDto, CurrencyRate>.NewConfig();
+
+        TypeAdapterConfig<RentalApplication, RentalApplicationDto>.NewConfig()
+            .Map(dest => dest.PropertyName, src => src.Property.Name)
+            .Map(dest => dest.PropertyCode, src => src.Property.Code)
+            .Map(dest => dest.NativeCurrency, src => src.Property.NativeCurrency)
+            .Map(dest => dest.UnitNumber, src => src.Unit.UnitNumber)
+            .Map(dest => dest.UnitType, src => src.Unit.Type.ToString())
+            .Map(dest => dest.AskingRent, src => src.Unit.AskingRent);
+
+        TypeAdapterConfig<SubmitApplicationDto, RentalApplication>.NewConfig();
     }
 }

@@ -115,6 +115,19 @@ public enum CurrencyOperationResult
     UnknownError
 }
 
+public enum RentalApplicationOperationResult
+{
+    Success,
+    NotFound,
+    PropertyNotFound,
+    UnitNotFound,
+    UnitNotAvailable,
+    ApplicationAlreadyProcessed,
+    ValidationFailed,
+    InvalidStatusTransition,
+    UnknownError
+}
+
 public enum SortingDirection
 {
     Ascending = 0,

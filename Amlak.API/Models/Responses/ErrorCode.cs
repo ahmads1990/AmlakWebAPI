@@ -112,6 +112,15 @@ public enum ApiErrorCode
     [ErrorMessage("Exchange rate must be greater than zero")]
     InvalidExchangeRate = 3091,
 
+    [ErrorMessage("Rental application not found")]
+    RentalApplicationNotFound = 3100,
+
+    [ErrorMessage("This rental application has already been approved or processed")]
+    ApplicationAlreadyProcessed = 3101,
+
+    [ErrorMessage("Invalid rental application status transition")]
+    InvalidApplicationStatusTransition = 3102,
+
     // Server Errors (5000-5999)
     [ErrorMessage("An unexpected server error occurred")]
     InternalServerError = 5000

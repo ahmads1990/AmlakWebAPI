@@ -136,3 +136,22 @@ public enum ExpenseCategory
     CapitalImprovement = 8,
     Other = 9
 }
+
+public enum ApplicationStatus
+{
+    Pending = 0,
+    UnderReview = 1,
+    Approved = 2,
+    Rejected = 3,
+    Cancelled = 4
+}
+
+public enum EmploymentStatus
+{
+    Employed = 0,
+    SelfEmployed = 1,
+    BusinessOwner = 2,
+    Student = 3,
+    Retired = 4,
+    Other = 5
+}

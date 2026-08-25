@@ -149,4 +149,20 @@ public static class ServiceResultExtensions
             _ => ApiErrorCode.InternalServerError
         };
     }
+
+    public static ApiErrorCode ToApiErrorCode(this RentalApplicationOperationResult result)
+    {
+        return result switch
+        {
+            RentalApplicationOperationResult.Success => ApiErrorCode.None,
+            RentalApplicationOperationResult.NotFound => ApiErrorCode.RentalApplicationNotFound,
+            RentalApplicationOperationResult.PropertyNotFound => ApiErrorCode.PropertyNotFound,
+            RentalApplicationOperationResult.UnitNotFound => ApiErrorCode.UnitNotFound,
+            RentalApplicationOperationResult.UnitNotAvailable => ApiErrorCode.UnitNotAvailable,
+            RentalApplicationOperationResult.ApplicationAlreadyProcessed => ApiErrorCode.ApplicationAlreadyProcessed,
+            RentalApplicationOperationResult.InvalidStatusTransition => ApiErrorCode.InvalidApplicationStatusTransition,
+            RentalApplicationOperationResult.ValidationFailed => ApiErrorCode.ValidationFailed,
+            _ => ApiErrorCode.InternalServerError
+        };
+    }
 }
