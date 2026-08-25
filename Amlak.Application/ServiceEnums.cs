@@ -105,6 +105,16 @@ public enum ExpenseOperationResult
     UnknownError
 }
 
+public enum CurrencyOperationResult
+{
+    Success,
+    NotFound,
+    InvalidCurrencyCode,
+    InvalidRate,
+    ValidationFailed,
+    UnknownError
+}
+
 public enum SortingDirection
 {
     Ascending = 0,

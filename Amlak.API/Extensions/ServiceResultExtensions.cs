@@ -136,4 +136,17 @@ public static class ServiceResultExtensions
             _ => ApiErrorCode.InternalServerError
         };
     }
+
+    public static ApiErrorCode ToApiErrorCode(this CurrencyOperationResult result)
+    {
+        return result switch
+        {
+            CurrencyOperationResult.Success => ApiErrorCode.None,
+            CurrencyOperationResult.NotFound => ApiErrorCode.ResourceNotFound,
+            CurrencyOperationResult.InvalidCurrencyCode => ApiErrorCode.InvalidCurrencyCode,
+            CurrencyOperationResult.InvalidRate => ApiErrorCode.InvalidExchangeRate,
+            CurrencyOperationResult.ValidationFailed => ApiErrorCode.ValidationFailed,
+            _ => ApiErrorCode.InternalServerError
+        };
+    }
 }

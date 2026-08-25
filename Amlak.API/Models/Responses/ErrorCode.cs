@@ -106,6 +106,12 @@ public enum ApiErrorCode
     [ErrorMessage("Property expense record not found")]
     ExpenseNotFound = 3080,
 
+    [ErrorMessage("Invalid currency code provided")]
+    InvalidCurrencyCode = 3090,
+
+    [ErrorMessage("Exchange rate must be greater than zero")]
+    InvalidExchangeRate = 3091,
+
     // Server Errors (5000-5999)
     [ErrorMessage("An unexpected server error occurred")]
     InternalServerError = 5000

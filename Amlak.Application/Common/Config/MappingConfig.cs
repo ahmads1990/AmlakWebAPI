@@ -1,5 +1,6 @@
 using Mapster;
 using Amlak.Application.DTOs.Auth;
+using Amlak.Application.DTOs.Currencies;
 using Amlak.Application.DTOs.Expenses;
 using Amlak.Application.DTOs.Leases;
 using Amlak.Application.DTOs.Properties;
@@ -87,5 +88,8 @@ public static class MappingConfig
 
         TypeAdapterConfig<CreateExpenseDto, PropertyExpense>.NewConfig();
         TypeAdapterConfig<UpdateExpenseDto, PropertyExpense>.NewConfig();
+
+        TypeAdapterConfig<CurrencyRate, CurrencyRateDto>.NewConfig();
+        TypeAdapterConfig<SetExchangeRateDto, CurrencyRate>.NewConfig();
     }
 }

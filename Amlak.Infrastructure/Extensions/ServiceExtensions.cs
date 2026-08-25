@@ -52,6 +52,7 @@ public static class ServiceExtensions
         services.AddScoped<IVendorService, VendorService>();
         services.AddScoped<IMaintenanceService, MaintenanceService>();
         services.AddScoped<IExpenseService, ExpenseService>();
+        services.AddScoped<ICurrencyService, CurrencyService>();
 
         // JWT Authentication
         var secretKeyBytes = Encoding.UTF8.GetBytes(jwtConfig.SecretKey);
