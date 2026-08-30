@@ -193,3 +193,34 @@ flowchart LR
 
 ## 🏆 Project Completion Summary
 Phases 1 through 6 of the AmlakWebAPI Backend (.NET 10 + Scalar OpenAPI + EF Core + Clean Architecture) are **100% complete** with 211 passing unit tests. Phase 7 is defined for full-stack integration and container orchestration.
+
+---
+
+## 🚀 V2 Optional Features Wishlist — The Next Level
+
+> **Post-V1 backend expansions.** Each one of these would add serious depth and make the API feel like a production-grade platform that handles real operational complexity. None block V1 — all amplify it.
+
+### 📂 Document Storage & File Management API
+A dedicated file management service that stores lease contracts, tenant IDs, maintenance invoices, and payment receipts as first-class entities. Every document is linked to its parent entity (unit, tenant, lease, ticket) with metadata tagging, MIME type detection, and secure signed-URL retrieval. The backend that treats documents like data, not afterthoughts.
+
+### 🔔 Notification Engine & Event System
+A domain event pipeline that fires real-time notifications whenever something important happens — overdue payment threshold breached, lease entering the 60-day window, emergency ticket created, application submitted. Notifications are persisted, marked read/unread, and queryable via API. The foundation for push notifications, email alerts, and in-app notification centers.
+
+### 📜 Audit Trail Service
+An immutable, append-only audit log that captures every mutation in the system. Who changed what, when, and from what previous value. Built as a cross-cutting concern — no service needs to explicitly log anything, the audit interceptor captures it all. This is the kind of infrastructure that makes compliance officers smile and security auditors nod approvingly.
+
+### 📊 Report Generation & Export API
+Endpoints that generate structured financial reports — monthly rent collection summaries, quarterly expense breakdowns, annual NOI statements, vacancy loss reports — and return them as downloadable PDFs or CSV exports. The API transforms raw ledger data into presentation-ready financial documents that landlords can hand directly to accountants or investors.
+
+### 🏠 Tenant Portal & Multi-Role Authorization
+A second authentication role layer that lets tenants log in with limited read-only access. They see their own lease, their own payment history, and can submit maintenance requests — nothing else. The API enforces strict row-level security so tenants can never see another tenant's data. Clean role separation, clean data isolation, clean architecture.
+
+### 📧 Email Notification Service (SMTP Integration)
+An outbound email service that sends templated, branded emails at critical business moments — payment due reminders, overdue warnings, lease renewal invitations, maintenance status updates, and application confirmations. Each email includes a deep link back into the platform. Configurable SMTP provider settings in the system settings API.
+
+### 📸 Media & Gallery Service
+A multi-file upload and gallery management API for units, properties, and maintenance tickets. Support for image optimization, thumbnail generation, ordering/sorting, and CDN-ready URL output. Every unit listing becomes a visual experience instead of a text-only spec sheet.
+
+### ⚡ Bulk Operations API
+Batch endpoints that let managers process multiple entities in a single request — record payments for 20 units at once, send overdue notices to all delinquent tenants, update statuses across a property's entire unit roster. Each batch operation is wrapped in a transaction with atomic rollback on failure. The API that scales from 5 units to 500 without changing the workflow.
+
