@@ -165,4 +165,15 @@ public static class ServiceResultExtensions
             _ => ApiErrorCode.InternalServerError
         };
     }
+
+    public static ApiErrorCode ToApiErrorCode(this AuditOperationResult result)
+    {
+        return result switch
+        {
+            AuditOperationResult.Success => ApiErrorCode.None,
+            AuditOperationResult.NotFound => ApiErrorCode.AuditLogNotFound,
+            AuditOperationResult.ValidationFailed => ApiErrorCode.ValidationFailed,
+            _ => ApiErrorCode.InternalServerError
+        };
+    }
 }

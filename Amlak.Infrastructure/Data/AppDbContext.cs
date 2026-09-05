@@ -27,6 +27,7 @@ public class AppDbContext : DbContext
     public DbSet<PropertyExpense> Expenses => Set<PropertyExpense>();
     public DbSet<CurrencyRate> CurrencyRates => Set<CurrencyRate>();
     public DbSet<RentalApplication> RentalApplications => Set<RentalApplication>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

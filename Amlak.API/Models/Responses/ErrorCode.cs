@@ -121,6 +121,9 @@ public enum ApiErrorCode
     [ErrorMessage("Invalid rental application status transition")]
     InvalidApplicationStatusTransition = 3102,
 
+    [ErrorMessage("Audit log entry not found")]
+    AuditLogNotFound = 3110,
+
     // Server Errors (5000-5999)
     [ErrorMessage("An unexpected server error occurred")]
     InternalServerError = 5000

@@ -128,6 +128,14 @@ public enum RentalApplicationOperationResult
     UnknownError
 }
 
+public enum AuditOperationResult
+{
+    Success,
+    NotFound,
+    ValidationFailed,
+    UnknownError
+}
+
 public enum SortingDirection
 {
     Ascending = 0,

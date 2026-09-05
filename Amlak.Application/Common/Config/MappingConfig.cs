@@ -102,5 +102,8 @@ public static class MappingConfig
             .Map(dest => dest.AskingRent, src => src.Unit.AskingRent);
 
         TypeAdapterConfig<SubmitApplicationDto, RentalApplication>.NewConfig();
+
+        TypeAdapterConfig<AuditLog, DTOs.Audit.AuditLogDto>.NewConfig();
+        TypeAdapterConfig<DTOs.Audit.CreateAuditLogDto, AuditLog>.NewConfig();
     }
 }

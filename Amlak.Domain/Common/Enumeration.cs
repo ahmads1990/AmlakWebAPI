@@ -155,3 +155,19 @@ public enum EmploymentStatus
     Retired = 4,
     Other = 5
 }
+
+public enum AuditAction
+{
+    RentAdjusted = 1,
+    UnitStatusChanged = 2,
+    UnitPublished = 3,
+    UnitHidden = 4,
+    LeaseCreated = 5,
+    LeaseRenewed = 6,
+    LeaseTerminated = 7,
+    EvictionSubmitted = 8,
+    PaymentRecorded = 9,
+    PaymentVoided = 10,
+    PropertyCreated = 11,
+    PropertyUpdated = 12
+}
