@@ -182,7 +182,7 @@ flowchart LR
 * [x] **7.2: Full-Stack Integration & Cross-Origin Configuration**:
   * Permissive & secure CORS policies supporting `AmlakReact` on ports `5173`, `3000`, `4173`.
   * Public intake routes (`/api/public/applications`) and Scalar OpenAPI reference enabled across container and development environments.
-* [ ] **7.3: Production Documentation & Release Publish**:
+* [x] **7.3: Production Documentation & Release Publish**:
   * Comprehensive `README.md` with architecture diagrams, quickstart, demo credentials, and complete API endpoint catalog.
   * Verified Release configuration build and publish (`dotnet publish -c Release`).
 * [ ] **7.4: Git Master Release Merge**:
