@@ -179,7 +179,7 @@ flowchart LR
   * Multi-stage `Dockerfile` targeting .NET 10 SDK and ASP.NET runtime with layer caching.
   * `.dockerignore` ignoring build artifacts, caches, and private session directories.
   * `docker-compose.yml` orchestrating SQL Server 2022 and `Amlak.API` with healthcheck dependencies and volume persistence.
-* [ ] **7.2: Full-Stack Integration & Cross-Origin Configuration**:
+* [x] **7.2: Full-Stack Integration & Cross-Origin Configuration**:
   * Permissive & secure CORS policies supporting `AmlakReact` on ports `5173`, `3000`, `4173`.
   * Public intake routes (`/api/public/applications`) and Scalar OpenAPI reference enabled across container and development environments.
 * [ ] **7.3: Production Documentation & Release Publish**:
