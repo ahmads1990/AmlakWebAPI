@@ -175,7 +175,7 @@ flowchart LR
 ---
 
 ### 🟢 Phase 7: Full-Stack Integration, Containerization & Production Release
-* [ ] **7.1: Containerization & Docker Orchestration**:
+* [x] **7.1: Containerization & Docker Orchestration**:
   * Multi-stage `Dockerfile` targeting .NET 10 SDK and ASP.NET runtime with layer caching.
   * `.dockerignore` ignoring build artifacts, caches, and private session directories.
   * `docker-compose.yml` orchestrating SQL Server 2022 and `Amlak.API` with healthcheck dependencies and volume persistence.
