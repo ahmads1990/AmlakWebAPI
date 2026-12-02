@@ -12,14 +12,15 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Amlak.Infrastructure.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260825171118_Add_Currency_Rates")]
-    partial class Add_Currency_Rates
+    [Migration("20261202033741_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
+                .HasDefaultSchema("amlak")
                 .HasAnnotation("ProductVersion", "10.0.11")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
@@ -81,7 +82,7 @@ namespace Amlak.Infrastructure.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.ToTable("Users", (string)null);
+                    b.ToTable("Users", "amlak");
                 });
 
             modelBuilder.Entity("Amlak.Domain.Entities.CurrencyRate", b =>
@@ -132,7 +133,7 @@ namespace Amlak.Infrastructure.Migrations
 
                     b.HasIndex("SourceCurrency", "TargetCurrency");
 
-                    b.ToTable("CurrencyRates", (string)null);
+                    b.ToTable("CurrencyRates", "amlak");
                 });
 
             modelBuilder.Entity("Amlak.Domain.Entities.Lease", b =>
@@ -204,7 +205,7 @@ namespace Amlak.Infrastructure.Migrations
 
                     b.HasIndex("UnitId", "Status");
 
-                    b.ToTable("Leases", (string)null);
+                    b.ToTable("Leases", "amlak");
                 });
 
             modelBuilder.Entity("Amlak.Domain.Entities.MaintenanceTicket", b =>
@@ -306,7 +307,7 @@ namespace Amlak.Infrastructure.Migrations
 
                     b.HasIndex("UnitId");
 
-                    b.ToTable("MaintenanceTickets", (string)null);
+                    b.ToTable("MaintenanceTickets", "amlak");
                 });
 
             modelBuilder.Entity("Amlak.Domain.Entities.Property", b =>
@@ -389,7 +390,7 @@ namespace Amlak.Infrastructure.Migrations
                     b.HasIndex("Code")
                         .IsUnique();
 
-                    b.ToTable("Properties", (string)null);
+                    b.ToTable("Properties", "amlak");
                 });
 
             modelBuilder.Entity("Amlak.Domain.Entities.PropertyExpense", b =>
@@ -467,7 +468,7 @@ namespace Amlak.Infrastructure.Migrations
 
                     b.HasIndex("VendorId");
 
-                    b.ToTable("PropertyExpenses", (string)null);
+                    b.ToTable("PropertyExpenses", "amlak");
                 });
 
             modelBuilder.Entity("Amlak.Domain.Entities.RefreshToken", b =>
@@ -510,7 +511,7 @@ namespace Amlak.Infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("RefreshTokens", (string)null);
+                    b.ToTable("RefreshTokens", "amlak");
                 });
 
             modelBuilder.Entity("Amlak.Domain.Entities.RentPayment", b =>
@@ -589,7 +590,122 @@ namespace Amlak.Infrastructure.Migrations
 
                     b.HasIndex("Status", "DueDate");
 
-                    b.ToTable("RentPayments", (string)null);
+                    b.ToTable("RentPayments", "amlak");
+                });
+
+            modelBuilder.Entity("Amlak.Domain.Entities.RentalApplication", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("AnnualIncome")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ApplicantFirstName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("ApplicantLastName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int?>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("EmployerName")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("EmploymentStatus")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("GeneratedLeaseId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("GeneratedTenantId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("JobTitle")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("LeaseTermMonths")
+                        .HasColumnType("int");
+
+                    b.Property<string>("NationalId")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("PreferredMoveInDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PropertyId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RejectionReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("ReviewNotes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<int?>("ReviewedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ReviewedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UnitId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email");
+
+                    b.HasIndex("GeneratedLeaseId");
+
+                    b.HasIndex("GeneratedTenantId");
+
+                    b.HasIndex("PropertyId");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("UnitId");
+
+                    b.ToTable("RentalApplications", "amlak");
                 });
 
             modelBuilder.Entity("Amlak.Domain.Entities.Tenant", b =>
@@ -666,7 +782,7 @@ namespace Amlak.Infrastructure.Migrations
 
                     b.HasIndex("PhoneNumber");
 
-                    b.ToTable("Tenants", (string)null);
+                    b.ToTable("Tenants", "amlak");
                 });
 
             modelBuilder.Entity("Amlak.Domain.Entities.Unit", b =>
@@ -751,7 +867,7 @@ namespace Amlak.Infrastructure.Migrations
                     b.HasIndex("PropertyId", "UnitNumber")
                         .IsUnique();
 
-                    b.ToTable("Units", (string)null);
+                    b.ToTable("Units", "amlak");
                 });
 
             modelBuilder.Entity("Amlak.Domain.Entities.Vendor", b =>
@@ -831,7 +947,7 @@ namespace Amlak.Infrastructure.Migrations
 
                     b.HasIndex("Specialty");
 
-                    b.ToTable("Vendors", (string)null);
+                    b.ToTable("Vendors", "amlak");
                 });
 
             modelBuilder.Entity("Amlak.Domain.Entities.Lease", b =>
@@ -937,6 +1053,39 @@ namespace Amlak.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Lease");
+                });
+
+            modelBuilder.Entity("Amlak.Domain.Entities.RentalApplication", b =>
+                {
+                    b.HasOne("Amlak.Domain.Entities.Lease", "GeneratedLease")
+                        .WithMany()
+                        .HasForeignKey("GeneratedLeaseId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Amlak.Domain.Entities.Tenant", "GeneratedTenant")
+                        .WithMany()
+                        .HasForeignKey("GeneratedTenantId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Amlak.Domain.Entities.Property", "Property")
+                        .WithMany()
+                        .HasForeignKey("PropertyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Amlak.Domain.Entities.Unit", "Unit")
+                        .WithMany()
+                        .HasForeignKey("UnitId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("GeneratedLease");
+
+                    b.Navigation("GeneratedTenant");
+
+                    b.Navigation("Property");
+
+                    b.Navigation("Unit");
                 });
 
             modelBuilder.Entity("Amlak.Domain.Entities.Unit", b =>

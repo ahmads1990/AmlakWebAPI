@@ -29,6 +29,7 @@ public static class ServiceExtensions
             options.UseSqlServer(connectionString, sqlOptions =>
             {
                 sqlOptions.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName);
+                sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", AppDbContext.Schema);
                 sqlOptions.EnableRetryOnFailure(
                     maxRetryCount: 5,
                     maxRetryDelay: TimeSpan.FromSeconds(30),

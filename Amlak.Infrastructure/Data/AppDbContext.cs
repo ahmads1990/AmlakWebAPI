@@ -7,6 +7,8 @@ namespace Amlak.Infrastructure.Data;
 
 public class AppDbContext : DbContext
 {
+    public const string Schema = "amlak";
+
     private readonly ICurrentUserService _currentUserService;
 
     public AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUserService currentUserService)
@@ -31,6 +33,7 @@ public class AppDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.HasDefaultSchema(Schema);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
 
         // Apply global soft delete query filter to all entities deriving from BaseModel

@@ -17,6 +17,7 @@ namespace Amlak.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
+                .HasDefaultSchema("amlak")
                 .HasAnnotation("ProductVersion", "10.0.11")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
@@ -78,7 +79,7 @@ namespace Amlak.Infrastructure.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.ToTable("Users", (string)null);
+                    b.ToTable("Users", "amlak");
                 });
 
             modelBuilder.Entity("Amlak.Domain.Entities.CurrencyRate", b =>
@@ -129,7 +130,7 @@ namespace Amlak.Infrastructure.Migrations
 
                     b.HasIndex("SourceCurrency", "TargetCurrency");
 
-                    b.ToTable("CurrencyRates", (string)null);
+                    b.ToTable("CurrencyRates", "amlak");
                 });
 
             modelBuilder.Entity("Amlak.Domain.Entities.Lease", b =>
@@ -201,7 +202,7 @@ namespace Amlak.Infrastructure.Migrations
 
                     b.HasIndex("UnitId", "Status");
 
-                    b.ToTable("Leases", (string)null);
+                    b.ToTable("Leases", "amlak");
                 });
 
             modelBuilder.Entity("Amlak.Domain.Entities.MaintenanceTicket", b =>
@@ -303,7 +304,7 @@ namespace Amlak.Infrastructure.Migrations
 
                     b.HasIndex("UnitId");
 
-                    b.ToTable("MaintenanceTickets", (string)null);
+                    b.ToTable("MaintenanceTickets", "amlak");
                 });
 
             modelBuilder.Entity("Amlak.Domain.Entities.Property", b =>
@@ -386,7 +387,7 @@ namespace Amlak.Infrastructure.Migrations
                     b.HasIndex("Code")
                         .IsUnique();
 
-                    b.ToTable("Properties", (string)null);
+                    b.ToTable("Properties", "amlak");
                 });
 
             modelBuilder.Entity("Amlak.Domain.Entities.PropertyExpense", b =>
@@ -464,7 +465,7 @@ namespace Amlak.Infrastructure.Migrations
 
                     b.HasIndex("VendorId");
 
-                    b.ToTable("PropertyExpenses", (string)null);
+                    b.ToTable("PropertyExpenses", "amlak");
                 });
 
             modelBuilder.Entity("Amlak.Domain.Entities.RefreshToken", b =>
@@ -507,7 +508,7 @@ namespace Amlak.Infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("RefreshTokens", (string)null);
+                    b.ToTable("RefreshTokens", "amlak");
                 });
 
             modelBuilder.Entity("Amlak.Domain.Entities.RentPayment", b =>
@@ -586,7 +587,7 @@ namespace Amlak.Infrastructure.Migrations
 
                     b.HasIndex("Status", "DueDate");
 
-                    b.ToTable("RentPayments", (string)null);
+                    b.ToTable("RentPayments", "amlak");
                 });
 
             modelBuilder.Entity("Amlak.Domain.Entities.RentalApplication", b =>
@@ -701,7 +702,7 @@ namespace Amlak.Infrastructure.Migrations
 
                     b.HasIndex("UnitId");
 
-                    b.ToTable("RentalApplications", (string)null);
+                    b.ToTable("RentalApplications", "amlak");
                 });
 
             modelBuilder.Entity("Amlak.Domain.Entities.Tenant", b =>
@@ -778,7 +779,7 @@ namespace Amlak.Infrastructure.Migrations
 
                     b.HasIndex("PhoneNumber");
 
-                    b.ToTable("Tenants", (string)null);
+                    b.ToTable("Tenants", "amlak");
                 });
 
             modelBuilder.Entity("Amlak.Domain.Entities.Unit", b =>
@@ -863,7 +864,7 @@ namespace Amlak.Infrastructure.Migrations
                     b.HasIndex("PropertyId", "UnitNumber")
                         .IsUnique();
 
-                    b.ToTable("Units", (string)null);
+                    b.ToTable("Units", "amlak");
                 });
 
             modelBuilder.Entity("Amlak.Domain.Entities.Vendor", b =>
@@ -943,7 +944,7 @@ namespace Amlak.Infrastructure.Migrations
 
                     b.HasIndex("Specialty");
 
-                    b.ToTable("Vendors", (string)null);
+                    b.ToTable("Vendors", "amlak");
                 });
 
             modelBuilder.Entity("Amlak.Domain.Entities.Lease", b =>
