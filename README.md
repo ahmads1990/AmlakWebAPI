@@ -1,4 +1,4 @@
-# Amlak Web API — Property Management & Real Estate Operations
+# 🏢 Amlak Web API — Property Management & Real Estate Operations
 
 <div align="center">
 
@@ -11,99 +11,127 @@
 
 **A real estate and property operations Web API built with .NET 10, Clean Architecture, EF Core, SQL Server 2022, and Scalar OpenAPI.**
 
-[Features](#features) • [Architecture](#architecture) • [Tech Stack](#tech-stack) • [Database](#database) • [Getting Started](#getting-started) • [API Reference](#api-reference) • [Project Structure](#project-structure) • [Testing](#testing)
+🌐 **[Live API Docs (Scalar)](https://amlak.runasp.net/scalar/v1)** • 🖥️ **[Live Frontend (AmlakReact)](https://amlak.ahmadkhaled.online/)**
+
+[Overview](#-overview) • [Features](#-features) • [Architecture](#-architecture) • [Tech Stack](#-tech-stack) • [Database](#-database) • [Getting Started](#-getting-started) • [API Documentation](#-api-documentation) • [Authentication Flow](#-authentication-flow) • [Testing](#-testing)
 
 </div>
 
 ---
 
-## Overview
+## 📖 Overview
 
 **Amlak Web API** powers end-to-end property portfolio operations: multi-currency building and unit tracking, tenant dossiers, lease lifecycle management with 1-click renewals, monthly rent roll ledgers, vendor dispatch and maintenance ticketing, operating expense and Net Operating Income (NOI) tracking, public rental application intake, and an executive analytics dashboard normalized to USD.
 
-**Frontend Companion**: Built to pair with [AmlakReact](https://github.com/ahmads1990/AmlakReact).
+- 🌐 **Live API Docs (Scalar)**: [https://amlak.runasp.net/scalar/v1](https://amlak.runasp.net/scalar/v1)
+- 🖥️ **Live Frontend**: [https://amlak.ahmadkhaled.online/](https://amlak.ahmadkhaled.online/)
+- 🔗 **Frontend Companion**: Built to pair with [AmlakReact](https://github.com/ahmads1990/AmlakReact).
 
-### Key Capabilities
+### 🌟 Key Highlights
 
-- **Clean Architecture (4 Projects)**: `Amlak.Domain` (zero external dependencies) -> `Amlak.Application` -> `Amlak.Infrastructure` -> `Amlak.API`, plus `Amlak.UnitTests`.
-- **Lease Lifecycle & 1-Click Renewal**: Overlapping active-lease protection, early termination with unit status transitions, and 1-click lease renewal supporting percentage escalation or custom rent amounts.
-- **Rent Roll Ledger & Partial Payments**: Installment tracking (`Pending`, `Paid`, `PartiallyPaid`, `Overdue`, `Cancelled`), receipt generation, collection rate summaries, and batch overdue auditing.
-- **Automated Maintenance-to-Expense Pipeline**: Resolving a maintenance work order with an actual cost automatically creates or updates a linked `PropertyExpense` under `MaintenanceRepair`.
-- **Public Intake & 1-Click Application Approval**: Unauthenticated applicant submission (`POST /api/public/applications`) paired with an admin review workflow and 1-click approval that creates/links the `Tenant`, generates an active `Lease` with its monthly `RentPayment` schedule, and marks the `Unit` as `Occupied`.
-- **Multi-Currency Normalization (USD Base)**: Supports native property currencies (`AED`, `GBP`, `EUR`, `SAR`, `EGP`, `KWD`, `QAR`, `BHD`, `OMR`, `USD`) with direct, inverse, and USD cross-rate lookup.
-- **Executive Dashboard & Property Health Scorecards**: Action Radar (overdue payments, 30/60-day expiring leases, emergency/unassigned tickets, vacant/turnover units), USD-normalized cash flow trends, daily vacancy-loss tracking, and 0–100 (`A`/`B`/`C`/`F`) property scorecards.
-- **Containerized Local Stack**: Multi-stage `.NET 10` `Dockerfile` and `docker-compose.yml` orchestrating SQL Server 2022 (with healthcheck gating) and automatic startup migrations/demo seeding.
+- 🏛️ **Clean Architecture (4 Projects)** — `Amlak.Domain` (zero external dependencies) → `Amlak.Application` → `Amlak.Infrastructure` → `Amlak.API` (`13` concrete REST controllers), plus `Amlak.UnitTests`.
+- 🗄️ **Isolated SQL Server Schema** — All `12` domain entity tables (`amlak.*`) and `amlak.__EFMigrationsHistory` are isolated under the dedicated **`amlak`** schema via `AppDbContext.Schema`.
+- 📑 **Lease Lifecycle & 1-Click Renewal** — Overlapping active-lease protection, early termination with unit status transitions, and 1-click lease renewal supporting percentage escalation or custom rent amounts.
+- 💰 **Rent Roll Ledger & Partial Payments** — Installment tracking (`Pending`, `Paid`, `PartiallyPaid`, `Overdue`, `Cancelled`), receipt generation, collection rate summaries, and batch overdue auditing.
+- 🔧 **Automated Maintenance-to-Expense Pipeline** — Resolving a maintenance work order with an actual cost automatically creates or updates a linked `PropertyExpense` under `MaintenanceRepair`.
+- 📋 **Public Intake & 1-Click Application Approval** — Unauthenticated applicant submission (`POST /api/public/applications`) paired with an admin review workflow and 1-click approval that creates/links the `Tenant`, generates an active `Lease` with its monthly `RentPayment` schedule, and marks the `Unit` as `Occupied`.
+- 💱 **Multi-Currency Normalization (USD Base)** — Supports native property currencies (`AED`, `GBP`, `EUR`, `SAR`, `EGP`, `KWD`, `QAR`, `BHD`, `OMR`, `USD`) with direct, inverse, and USD cross-rate lookup.
+- 📊 **Executive Dashboard & Property Health Scorecards** — Action Radar (overdue payments, 30/60-day expiring leases, emergency/unassigned tickets, vacant/turnover units), USD-normalized cash flow trends, daily vacancy-loss tracking, and 0–100 (`A`/`B`/`C`/`F`) property scorecards.
+- 🐳 **Container Ready** — Multi-stage `.NET 10` `Dockerfile` and `docker-compose.yml` orchestrating SQL Server 2022 (with healthcheck gating) and automatic startup migrations/demo seeding.
+- 🧪 **Automated Testing** — `211` passing unit tests covering services, FluentValidation validators, security helpers, and domain invariants.
 
 ---
 
-## Features
+## 📑 Table of Contents
 
-### Property & Unit Portfolio
+- [Overview](#-overview)
+- [Features](#-features)
+- [Architecture](#-architecture)
+- [Tech Stack](#-tech-stack)
+- [Database](#-database)
+- [Getting Started](#-getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Running with Docker Compose (Recommended)](#running-with-docker-compose-recommended)
+  - [Local CLI Development](#local-cli-development)
+  - [Default Demo Credentials](#-default-demo-credentials)
+- [API Documentation](#-api-documentation)
+- [Authentication Flow](#-authentication-flow)
+- [Configuration](#-configuration)
+- [Project Structure](#-project-structure)
+- [Testing](#-testing)
+- [Contributing](#-contributing)
+- [Author](#-author)
+
+---
+
+## ✨ Features [🔼](#-table-of-contents)
+
+### 🏢 Property & Unit Portfolio
 - Multi-property management across residential apartments, commercial retail, single-family homes, mixed-use developments, villas, office buildings, and industrial warehouses.
 - Unit inventory tracking with statuses (`Available`, `Occupied`, `Turnover`, `UnderMaintenance`), floor plans, bedrooms/bathrooms, square footage, asking rent, and `VacantSince` timestamps.
 - Deep-dive unit drawer metrics (`GET /api/units/{id}/drawer`) calculating cumulative vacancy loss.
 
-### Lease Lifecycle & 1-Click Renewal
+### 📄 Lease Lifecycle & 1-Click Renewal
 - Lease agreements linking units and tenants with overlap validation for active date ranges.
 - Automatic transition of leased units to `Occupied` on activation, and configurable unit status (`Turnover`, `Available`, etc.) upon termination.
 - **1-Click Renewal (`POST /api/leases/{id}/renew`)**: Marks the prior lease `Renewed` and creates a consecutive `Active` lease using either `EscalationPercentage` or an explicit `NewMonthlyRent`.
 
-### Rent Roll & Operating Expenses
+### 💰 Rent Roll & Operating Expenses
 - Queryable rent roll ledger filtered by property, unit, tenant, lease, status, and due-date range.
 - Partial and full payment settlement (`POST /api/rentroll/payments`) with balance recalculation and receipt references.
 - Operating expense tracking across 10 categories (`MaintenanceRepair`, `Utilities`, `PropertyTax`, `Insurance`, `ManagementFee`, `MarketingAdvertising`, `LegalProfessional`, `CleaningTurnover`, `CapitalImprovement`, `Other`) plus NOI calculation (`GET /api/expenses/noi`).
 
-### Maintenance & Vendor Directory
+### 🔧 Maintenance & Vendor Directory
 - Contractor directory segmented by trade specialty (`Plumbing`, `Electrical`, `HVAC`, `Carpentry`, `Painting`, `Cleaning`, `Roofing`, `ApplianceRepair`, `PestControl`, `GeneralContractor`, `Other`) and ratings.
-- Maintenance work orders with priority levels (`Low`, `Medium`, `High`, `Emergency`) and status workflow (`Reported` -> `Assigned` -> `InProgress` / `OnHold` -> `Resolved` / `Closed` / `Cancelled`).
+- Maintenance work orders with priority levels (`Low`, `Medium`, `High`, `Emergency`) and status workflow (`Reported` → `Assigned` → `InProgress` / `OnHold` → `Resolved` / `Closed` / `Cancelled`).
 - Resolving a ticket with `actualCost > 0` automatically records or updates the corresponding `PropertyExpense`.
 
-### Public Applications & Executive Analytics
+### 📋 Public Applications & Executive Analytics
 - Public submission endpoint (`POST /api/public/applications`) for vacant or turnover units.
 - Admin review pipeline (`GET /api/applications`, `PUT /api/applications/{id}/status`, `POST /api/applications/{id}/approve`, `POST /api/applications/{id}/reject`).
 - Executive KPIs across `/api/dashboard/overview`, `/action-radar`, `/cashflow`, `/vacancy-loss`, and `/scorecards`.
 
 ---
 
-## Architecture
+## 🏛️ Architecture [🔼](#-table-of-contents)
 
 Amlak Web API follows **Clean Architecture** with strict inward dependency flow and a **Pure Result Pattern** (`ServiceEnums` mapped to `ApiErrorCode` via `ServiceResultExtensions`) instead of throwing exceptions for expected business-rule failures.
 
 ```
-+-------------------------------------------------------------------------+
-|                               Amlak.API                                 |
-|  13 REST Controllers • GlobalExceptionHandlerMiddleware                 |
-|  TransactionMiddleware • Scalar OpenAPI 3.1 • Serilog • CORS            |
-+------------------------------------+------------------------------------+
-                                     | references
-+------------------------------------v------------------------------------+
-|                            Amlak.Application                            |
-|  Service Interfaces • DTOs • FluentValidation Validators                |
-|  Mapster MappingConfig • Operation Result Enums                         |
-+------------------------------------^------------------------------------+
-                                     | implements
-+------------------------------------+------------------------------------+
-|                          Amlak.Infrastructure                           |
-|  AppDbContext (EF Core 10) • Fluent Configurations • Migrations         |
-|  AppDbSeeder • Domain Services • BCrypt PasswordHelper • JWT TokenHelper|
-+------------------------------------+------------------------------------+
-                                     | depends on
-+------------------------------------v------------------------------------+
-|                              Amlak.Domain                               |
-|  BaseModel • 12 Domain Entities • Enumeration & Role/Policy Constants   |
-|  (Zero External NuGet Dependencies)                                     |
-+-------------------------------------------------------------------------+
+┌─────────────────────────────────────────────────────────────────────────┐
+│                                Amlak.API                                │  Presentation Layer
+│   13 REST Controllers • GlobalExceptionHandlerMiddleware                │
+│   TransactionMiddleware • Scalar OpenAPI 3.1 • Serilog • CORS           │
+└────────────────────────────────────┬────────────────────────────────────┘
+                                     │ depends on
+┌────────────────────────────────────▼────────────────────────────────────┐
+│                            Amlak.Application                            │  Application Layer
+│   Service Interfaces • DTOs • FluentValidation Validators               │
+│   Mapster MappingConfig • Operation Result Enums                        │
+└────────────────────────────────────┬────────────────────────────────────┘
+                                     │ depends on
+┌────────────────────────────────────▼────────────────────────────────────┐
+│                              Amlak.Domain                               │  Core Domain Layer
+│   BaseModel • 12 Domain Entities • Enumeration & Role/Policy Constants  │
+│                    (Zero External NuGet Dependencies)                   │
+└────────────────────────────────────▲────────────────────────────────────┘
+                                     │ implemented by
+┌────────────────────────────────────┴────────────────────────────────────┐
+│                          Amlak.Infrastructure                           │  Data & External Services
+│   AppDbContext (Schema: "amlak") • Fluent Configurations • Migrations   │
+│   AppDbSeeder • Domain Services • BCrypt PasswordHelper • JWT TokenHelper│
+└─────────────────────────────────────────────────────────────────────────┘
 ```
 
-| Project | Responsibility | Dependencies |
+| Layer | Responsibility | Dependencies |
 | :--- | :--- | :--- |
-| **`Amlak.Domain`** | Core entities, `BaseModel` audit/soft-delete fields, domain enums, role/policy constants | *None* |
+| **`Amlak.Domain`** | Core entities (`12` entities), `BaseModel` audit/soft-delete fields, domain enums, role/policy constants | *None (Pristine Core)* |
 | **`Amlak.Application`** | Service contracts (`I*Service`), request/response DTOs, `MappingConfig`, FluentValidation validators, result enums | `Amlak.Domain` |
-| **`Amlak.Infrastructure`** | `AppDbContext` (global soft-delete query filters & audit tracking), EF Core migrations, `AppDbSeeder`, concrete services, `PasswordHelper` (BCrypt), `TokenHelper` (JWT + refresh tokens) | `Amlak.Application`, `Amlak.Domain` |
-| **`Amlak.API`** | ASP.NET Core Web API controllers, `ApiResponse<T>` envelopes, `TransactionMiddleware`, `GlobalExceptionHandlerMiddleware`, Serilog, CORS, Scalar OpenAPI | `Amlak.Application`, `Amlak.Infrastructure` |
-| **`Amlak.UnitTests`** | 211 automated unit tests covering services, validators, security helpers, and domain invariants | All 4 projects |
+| **`Amlak.Infrastructure`** | `AppDbContext` (isolated `amlak` schema, global soft-delete filters & audit tracking), EF Core migrations, `AppDbSeeder`, concrete services, `PasswordHelper` (BCrypt), `TokenHelper` (JWT + refresh tokens) | `Amlak.Application`, `Amlak.Domain` |
+| **`Amlak.API`** | `13` REST controllers + `BaseController`, `ApiResponse<T>` envelopes, `TransactionMiddleware`, `GlobalExceptionHandlerMiddleware`, Serilog, CORS, Scalar OpenAPI | `Amlak.Application`, `Amlak.Infrastructure` |
+| **`Amlak.UnitTests`** | `211` automated unit tests covering services, validators, security helpers, and domain invariants | All 4 projects |
 
-### Request Pipeline (`Amlak.API/Program.cs`)
+### 🔄 Request Pipeline (`Amlak.API/Program.cs`)
 1. `GlobalExceptionHandlerMiddleware` — Catches unhandled exceptions and returns a standardized JSON `ErrorResponse<object>`.
 2. `UseSerilogRequestLogging` — Structured console request logging.
 3. `MapOpenApi` & `MapScalarApiReference` — Serves OpenAPI spec and Scalar UI at `/scalar/v1` (with `/` and `/scalar` redirecting to `/scalar/v1`).
@@ -113,27 +141,32 @@ Amlak Web API follows **Clean Architecture** with strict inward dependency flow 
 
 ---
 
-## Tech Stack
+## 💻 Tech Stack [🔼](#-table-of-contents)
 
 | Technology | Version | Purpose |
 | :--- | :--- | :--- |
 | **.NET / ASP.NET Core** | `10.0` | Web API runtime & hosting framework |
-| **C#** | `14` | Primary language |
-| **Entity Framework Core & SQL Server** | `10.0.11` / `2022` | ORM, code-first migrations, global soft-delete filters |
+| **C#** | `14` | Primary strongly-typed language |
+| **Entity Framework Core & SQL Server** | `10.0.11` / `2022` | ORM, code-first migrations (`amlak` schema), global soft-delete filters |
 | **Scalar.AspNetCore & OpenAPI** | `2.16.20` / `10.0.11` | Interactive OpenAPI 3.1 documentation (`/scalar/v1`) |
 | **Serilog.AspNetCore** | `10.0.0` | Structured request & application console logging |
 | **JWT Bearer & `System.IdentityModel.Tokens.Jwt`** | `10.0.11` / `8.22.0` | Stateless HMAC-SHA256 access tokens & rotating refresh tokens |
 | **BCrypt.Net-Next** | `4.2.0` | Password hashing (work factor `12`) |
 | **Mapster** | `10.0.11` | Object-to-object DTO projection & mapping |
 | **FluentValidation** | `12.1.1` | Declarative request DTO validation rules |
-| **xUnit, NSubstitute, FluentAssertions** | `2.9.3` / `6.2.0` / `8.10.0` | Unit testing with EF Core InMemory (`10.0.11`) |
+| **xUnit, NSubstitute, FluentAssertions** | `2.9.3` / `6.2.0` / `8.10.0` | `211` unit tests with EF Core InMemory (`10.0.11`) |
 | **Docker & Docker Compose** | Multi-stage | Containerized build/runtime and SQL Server 2022 orchestration |
 
 ---
 
-## Database
+## 🗄️ Database [🔼](#-table-of-contents)
 
-EF Core manages **12 domain entities** across 6 code-first migrations under `Amlak.Infrastructure/Migrations/`, with global soft-delete query filters (`!Deleted`) and automatic UTC `CreatedDate`/`UpdatedDate` tracking on every `BaseModel` entity:
+EF Core manages **12 domain entities** with code-first migrations under `Amlak.Infrastructure/Migrations/`, global soft-delete query filters (`!Deleted`), and automatic UTC `CreatedDate`/`UpdatedDate` tracking on every `BaseModel` entity.
+
+### Isolated `amlak` SQL Server Schema
+All application tables and EF Core's migration history are isolated in the dedicated **`amlak`** schema so Amlak can safely coexist alongside other applications on a shared SQL Server instance:
+- **`AppDbContext.Schema = "amlak"`** (`Amlak.Infrastructure/Data/AppDbContext.cs`): Configures `modelBuilder.HasDefaultSchema(Schema)` so every entity table resolves as `amlak.*` (`amlak.Properties`, `amlak.Units`, `amlak.Leases`, `amlak.Users`, `amlak.RefreshTokens`, etc.).
+- **Migration History Table** (`Amlak.Infrastructure/Extensions/ServiceExtensions.cs`): Configures `sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", AppDbContext.Schema)` so EF Core tracks applied migrations in `amlak.__EFMigrationsHistory`.
 
 ```mermaid
 erDiagram
@@ -291,16 +324,19 @@ erDiagram
 
 ---
 
-## Getting Started
+## 🚀 Getting Started [🔼](#-table-of-contents)
 
 ### Prerequisites
 
-- **Docker option**: [Docker Desktop](https://www.docker.com/products/docker-desktop) (with Docker Compose v2)
-- **Local CLI option**: [.NET 10.0 SDK](https://dotnet.microsoft.com/download) and [SQL Server 2022](https://www.microsoft.com/en-us/sql-server/sql-server-downloads) (or LocalDB / SQL Express)
+| Tool | Version | Notes |
+| :--- | :--- | :--- |
+| **[.NET SDK](https://dotnet.microsoft.com/download)** | `10.0` | Required for local CLI build, run, and tests |
+| **[Docker Desktop](https://www.docker.com/products/docker-desktop)** | Compose v2 | *(Recommended)* Spins up the API and SQL Server 2022 together |
+| **[SQL Server](https://www.microsoft.com/en-us/sql-server/sql-server-downloads)** | `2022` / LocalDB / Express | Required only for non-Docker local runs |
 
 ---
 
-### Option 1: Run with Docker Compose (Recommended)
+### Running with Docker Compose (Recommended)
 
 `docker-compose.yml` builds the 3-stage `.NET 10` image (`Dockerfile`) and starts SQL Server 2022 (`sqlserver` on port `1433`, healthcheck-gated) alongside `Amlak.API` (`api` on port `5000`):
 
@@ -313,21 +349,21 @@ docker compose up -d --build
 What happens on startup:
 1. `sqlserver` initializes and passes its `sqlcmd` healthcheck (`SELECT 1`).
 2. `api` starts on `http://localhost:5000` with `ASPNETCORE_ENVIRONMENT=Development` and connects to `Server=sqlserver,1433;Database=AmlakDB`.
-3. `AppDbSeeder` automatically applies all pending EF Core migrations and seeds demo data across 3 properties (`Sunset Heights` in Dubai `AED`, `Mayfair Court` in London `GBP`, `Nile Plaza` in Cairo `USD`), 32 units, tenants, leases, rent roll installments, vendors, maintenance tickets, expenses, currency rates, and rental applications.
+3. `AppDbSeeder` automatically applies all pending EF Core migrations into the `amlak` schema and seeds demo data across 3 properties (`Sunset Heights` in Dubai `AED`, `Mayfair Court` in London `GBP`, `Nile Plaza` in Cairo `USD`), 32 units, tenants, leases, rent roll installments, vendors, maintenance tickets, expenses, currency rates, and rental applications.
 
 Verify the running stack:
 - **Interactive Scalar API UI**: [http://localhost:5000/scalar/v1](http://localhost:5000/scalar/v1)
 - **OpenAPI JSON Specification**: [http://localhost:5000/openapi/v1.json](http://localhost:5000/openapi/v1.json)
 - **Root Redirect**: [http://localhost:5000/](http://localhost:5000/) redirects to `/scalar/v1`
 
-To stop and remove containers (keep `-v` if you also want to reset the SQL volume):
+To stop and remove containers (add `-v` if you also want to reset the SQL volume):
 ```bash
 docker compose down
 ```
 
 ---
 
-### Option 2: Local CLI Development
+### Local CLI Development
 
 1. **Clone the repository**:
    ```bash
@@ -336,7 +372,7 @@ docker compose down
    ```
 
 2. **Configure local settings**:
-   Use `Amlak.API/appsettings.json.example` as a reference and set your local connection string, JWT signing key (minimum 32 characters), and `AllowedOrigins` via environment variables, `dotnet user-secrets`, or `Amlak.API/appsettings.json`:
+   Use `Amlak.API/appsettings.json.example` as a reference and set your local connection string, JWT signing key (minimum 32 characters), and `AllowedOrigins` via `dotnet user-secrets` or environment variables:
    ```bash
    dotnet user-secrets init --project Amlak.API
    dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=.;Database=AmlakDB;Integrated Security=True;TrustServerCertificate=True" --project Amlak.API
@@ -359,19 +395,25 @@ docker compose down
 
 ---
 
-### Seeded Demo Account
+### 🔑 Default Demo Credentials
 
-On first run, `AppDbSeeder` (`Amlak.Infrastructure/Data/AppDbSeeder.cs`) seeds an initial `Admin` user (`admin@amlak.com`) for local evaluation if one does not already exist. Check `AppDbSeeder.SeedAdminUserAsync` for the local demo seed password, and replace both the seeded credentials and `JwtSettings:SecretKey` before deploying to any shared or public environment.
+Seeded automatically on first startup by `AppDbSeeder.SeedAdminUserAsync` (`Amlak.Infrastructure/Data/AppDbSeeder.cs`) if the account does not already exist:
+
+| Role | Email | Password | Description |
+| :--- | :--- | :--- | :--- |
+| `Admin` | `admin@amlak.com` | `Admin@123456` | Full administrative access across all portfolio, lease, financial, and application endpoints |
+
+> ⚠️ **Security Note:** Replace the seeded demo credentials and `JwtSettings:SecretKey` before deploying to any shared or production environment.
 
 ---
 
-## API Reference
+## 📡 API Documentation [🔼](#-table-of-contents)
 
-Interactive schemas, request bodies, and try-it-out tools are served by **Scalar OpenAPI 3.1** at `/scalar/v1`.
+Interactive schemas, request bodies, and try-it-out tools are served by **Scalar OpenAPI 3.1** at **`https://amlak.runasp.net/scalar/v1`** (live deployment) and **`/scalar/v1`** locally.
 
 ### Standard Response Envelopes
 
-All endpoints return one of three envelope models under `Amlak.API/Models/Responses/`:
+All `13` REST controllers return one of three envelope models under `Amlak.API/Models/Responses/`:
 - **`SuccessResponse<T>`**: `{ "success": true, "data": ..., "message": "...", "errorCode": 0, "timestamp": "..." }`
 - **`PaginatedResponse<T>`**: extends `ApiResponse<IReadOnlyList<T>>` with `pageIndex`, `pageSize`, `totalCount`, and `totalPages`
 - **`ErrorResponse<T>`**: `{ "success": false, "data": null, "message": "...", "errorCode": 3002, "timestamp": "..." }`
@@ -379,23 +421,14 @@ All endpoints return one of three envelope models under `Amlak.API/Models/Respon
 ---
 
 ### Authentication (`/api/auth`)
-
 | Method | Endpoint | Auth | Description |
 | :--- | :--- | :--- | :--- |
 | `POST` | `/api/auth/login` | Public | Authenticate user and return JWT access + refresh tokens |
 | `POST` | `/api/auth/register` | Public | Register a new user account and return tokens |
 | `POST` | `/api/auth/refresh-token` | Public | Rotate refresh token and issue a new JWT access token |
-| `POST` | `/api/auth/revoke-token` | Bearer | Revoke a refresh token |
-
-```
-1. POST /api/auth/login          -> Returns { data: { accessToken, refreshToken, ... } }
-2. Authorize requests            -> Header: Authorization: Bearer <accessToken>
-3. Renew expired access token    -> POST /api/auth/refresh-token
-4. Invalidate refresh token      -> POST /api/auth/revoke-token
-```
+| `POST` | `/api/auth/revoke-token` | Bearer | Revoke an active refresh token |
 
 ### Properties (`/api/properties`)
-
 | Method | Endpoint | Auth | Description |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/properties` | Bearer | Paginated/filtered list of properties |
@@ -406,7 +439,6 @@ All endpoints return one of three envelope models under `Amlak.API/Models/Respon
 | `GET` | `/api/properties/{id}/summary` | Bearer | Property summary view |
 
 ### Units (`/api/units`)
-
 | Method | Endpoint | Auth | Description |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/units` | Bearer | Paginated/filtered list of units |
@@ -418,7 +450,6 @@ All endpoints return one of three envelope models under `Amlak.API/Models/Respon
 | `GET` | `/api/units/{id}/drawer` | Bearer | Deep-dive unit drawer summary with vacancy loss ticker |
 
 ### Tenants (`/api/tenants`)
-
 | Method | Endpoint | Auth | Description |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/tenants` | Bearer | Paginated/filtered list of tenants |
@@ -428,7 +459,6 @@ All endpoints return one of three envelope models under `Amlak.API/Models/Respon
 | `DELETE` | `/api/tenants/{id}` | Bearer | Soft-delete tenant profile |
 
 ### Leases (`/api/leases`)
-
 | Method | Endpoint | Auth | Description |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/leases` | Bearer | Paginated/filtered list of lease agreements |
@@ -439,7 +469,6 @@ All endpoints return one of three envelope models under `Amlak.API/Models/Respon
 | `POST` | `/api/leases/{id}/renew` | Bearer | **1-Click Renewal**: renew lease with escalation % or custom rent (`201 Created`) |
 
 ### Rent Roll & Payments (`/api/rentroll`)
-
 | Method | Endpoint | Auth | Description |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/rentroll` | Bearer | Paginated/filtered rent roll ledger |
@@ -450,7 +479,6 @@ All endpoints return one of three envelope models under `Amlak.API/Models/Respon
 | `POST` | `/api/rentroll/mark-overdue` | Bearer | Audit past-due pending/partial records and mark `Overdue` |
 
 ### Operating Expenses (`/api/expenses`)
-
 | Method | Endpoint | Auth | Description |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/expenses` | Bearer | Paginated/filtered operating expenses |
@@ -461,7 +489,6 @@ All endpoints return one of three envelope models under `Amlak.API/Models/Respon
 | `GET` | `/api/expenses/noi` | Bearer | Calculate Net Operating Income (`Revenue - Expenses`) by property/year/month |
 
 ### Maintenance & Vendors (`/api/maintenance`, `/api/vendors`)
-
 | Method | Endpoint | Auth | Description |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/maintenance` | Bearer | Paginated/filtered maintenance tickets |
@@ -479,7 +506,6 @@ All endpoints return one of three envelope models under `Amlak.API/Models/Respon
 | `DELETE` | `/api/vendors/{id}` | Bearer | Soft-delete a vendor |
 
 ### Public & Admin Rental Applications (`/api/public/applications`, `/api/applications`)
-
 | Method | Endpoint | Auth | Description |
 | :--- | :--- | :--- | :--- |
 | `POST` | `/api/public/applications` | Public | Submit prospective tenant rental application (`201 Created`) |
@@ -490,11 +516,10 @@ All endpoints return one of three envelope models under `Amlak.API/Models/Respon
 | `POST` | `/api/applications/{id}/reject` | Bearer | Reject application with formal rejection reason |
 
 ### Currencies & Executive Dashboard (`/api/currencies`, `/api/dashboard`)
-
 | Method | Endpoint | Auth | Description |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/currencies/rates` | Bearer | List active exchange rates against USD base |
-| `GET` | `/api/currencies/rate` | Bearer | Query exchange rate for `sourceCurrency` -> `targetCurrency` |
+| `GET` | `/api/currencies/rate` | Bearer | Query exchange rate for `sourceCurrency` → `targetCurrency` |
 | `POST` | `/api/currencies/convert` | Bearer | Convert monetary amount between currencies |
 | `POST` | `/api/currencies/rates` | Bearer | Create or update an exchange rate |
 | `GET` | `/api/dashboard/overview` | Bearer | Consolidated overview (Action Radar, Cash Flow, Vacancy Loss, Scorecards) |
@@ -505,9 +530,52 @@ All endpoints return one of three envelope models under `Amlak.API/Models/Respon
 
 ---
 
-## Configuration
+## 🔒 Authentication Flow [🔼](#-table-of-contents)
 
-Use `Amlak.API/appsettings.json.example` as the template structure. In production or Docker Compose, override sensitive values via environment variables (`__` separates nested keys):
+Amlak Web API uses stateless **JWT Bearer** access tokens (HMAC-SHA256) paired with database-tracked, rotating **Refresh Tokens** stored in `amlak.RefreshTokens`.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Client as Client (AmlakReact / Scalar)
+    participant API as Amlak.API (AuthController & JWT Middleware)
+    participant Auth as AuthService & TokenHelper
+    participant DB as SQL Server (amlak.Users & amlak.RefreshTokens)
+
+    Note over Client,DB: 1. Login / Registration
+    Client->>API: POST /api/auth/login (or /register)
+    API->>Auth: Validate credentials (BCrypt)
+    Auth->>DB: Verify AppUser & persist new RefreshToken
+    DB-->>Auth: User + RefreshToken saved
+    Auth-->>API: AuthResponseDto { accessToken, refreshToken }
+    API-->>Client: 200 OK (SuccessResponse)
+
+    Note over Client,DB: 2. Authorized API Requests
+    Client->>API: GET /api/properties (Authorization: Bearer accessToken)
+    API->>API: Validate JWT signature, issuer, audience & lifetime
+    API-->>Client: 200 OK (or 401 Unauthorized when expired)
+
+    Note over Client,DB: 3. Refresh Token Rotation
+    Client->>API: POST /api/auth/refresh-token { refreshToken }
+    API->>Auth: Validate active, non-revoked RefreshToken
+    Auth->>DB: Revoke old token (ReplacedByToken) & save new RefreshToken
+    DB-->>Auth: Rotation committed
+    Auth-->>API: New { accessToken, refreshToken }
+    API-->>Client: 200 OK (SuccessResponse)
+
+    Note over Client,DB: 4. Logout / Token Revocation
+    Client->>API: POST /api/auth/revoke-token (Bearer + { refreshToken })
+    API->>Auth: Mark RefreshToken as IsRevoked = true
+    Auth->>DB: Update amlak.RefreshTokens
+    DB-->>Auth: Revoked
+    API-->>Client: 200 OK (Token revoked)
+```
+
+---
+
+## ⚙️ Configuration [🔼](#-table-of-contents)
+
+Use `Amlak.API/appsettings.json.example` as the template structure. In production or Docker Compose, override sensitive values via **.NET User Secrets** or environment variables (`__` separates nested keys):
 
 ```json
 {
@@ -545,9 +613,9 @@ Key environment variables supported by ASP.NET Core configuration:
 
 ---
 
-## Project Structure
+## 📂 Project Structure [🔼](#-table-of-contents)
 
-```
+```text
 AmlakWebAPI/
 ├── Amlak.API/                        # Presentation Layer
 │   ├── Controllers/                  # 13 concrete REST controllers + BaseController
@@ -568,17 +636,17 @@ AmlakWebAPI/
 │
 ├── Amlak.Infrastructure/             # Infrastructure & Data Access Layer
 │   ├── Configurations/               # JwtConfig
-│   ├── Data/                         # AppDbContext, AppDbSeeder, EF entity configurations
+│   ├── Data/                         # AppDbContext (amlak schema), AppDbSeeder, EF entity configurations
 │   ├── Extensions/ServiceExtensions.cs
 │   ├── Helpers/                      # PasswordHelper (BCrypt), TokenHelper (JWT)
-│   ├── Migrations/                   # EF Core SQL Server migrations (6 migrations)
+│   ├── Migrations/                   # EF Core SQL Server migrations (amlak.__EFMigrationsHistory)
 │   └── Services/                     # Concrete service implementations
 │
 ├── Amlak.Domain/                     # Core Domain Layer (Zero dependencies)
 │   ├── Common/                       # Constants (Roles/Policies), Domain Enums
 │   └── Entities/                     # BaseModel + 12 Domain Entities
 │
-├── Amlak.UnitTests/                  # Automated Unit Test Suite
+├── Amlak.UnitTests/                  # Automated Unit Test Suite (211 tests)
 │   ├── Extensions/                   # ServiceResultExtensionTests
 │   ├── Invariants/                   # DomainInvariantWorkflowTests
 │   ├── Security/                     # PasswordHelper & TokenHelper tests
@@ -594,7 +662,7 @@ AmlakWebAPI/
 
 ---
 
-## Testing
+## 🧪 Testing [🔼](#-table-of-contents)
 
 Run the full automated unit test suite (`Amlak.UnitTests` uses xUnit, NSubstitute, FluentAssertions, and EF Core InMemory):
 
@@ -602,9 +670,15 @@ Run the full automated unit test suite (`Amlak.UnitTests` uses xUnit, NSubstitut
 dotnet test
 ```
 
+For verbose output with passed tests breakdown:
+
+```bash
+dotnet test --logger "console;verbosity=normal"
+```
+
 Latest verified test output:
 
-```
+```text
 Test run for .../Amlak.UnitTests/bin/Debug/net10.0/Amlak.UnitTests.dll (.NETCoreApp,Version=v10.0)
 A total of 1 test files matched the specified pattern.
 
@@ -613,7 +687,31 @@ Passed!  - Failed:     0, Passed:   211, Skipped:     0, Total:   211, Duration:
 
 ---
 
-## Author
+## 🤝 Contributing [🔼](#-table-of-contents)
+
+> 📝 **Portfolio Notice:** Amlak Web API is a portfolio demonstration project. Seeded properties, tenants, financial ledgers, and rental applications are sample data for evaluation only.
+
+Contributions, issues, and feature requests are welcome!
+
+1. Fork the project
+2. Create your feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m "Add amazing feature"`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+---
+
+## 👨‍💻 Author [🔼](#-table-of-contents)
 
 **Ahmad**  
 [![GitHub](https://img.shields.io/badge/GitHub-100000?style=flat&logo=github&logoColor=white)](https://github.com/ahmads1990)
+
+---
+
+<div align="center">
+
+**⭐ Star this repository if you find it helpful!**
+
+Made with ❤️ using .NET 10 & Clean Architecture
+
+</div>
